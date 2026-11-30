@@ -122,6 +122,7 @@ td.r,th.r{text-align:right}
 .af{display:flex;flex-direction:column;gap:12px}
 .af label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
 .af input{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);font-size:16px;font-weight:500;width:100%}
+.cod{text-transform:uppercase;letter-spacing:.12em;font-weight:700!important;font-family:ui-monospace,Menlo,monospace!important}
 .pw{position:relative}.pw input{padding-right:72px}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--acct);font-weight:700;font-size:13px;padding:8px;min-height:36px}
 .af .btn.pri{justify-content:center;min-height:46px;font-size:15px;margin-top:4px}
 .alinks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:14px}
@@ -144,7 +145,8 @@ td.r,th.r{text-align:right}
 .sup h3{margin:0 0 2px;font-size:17px}.sup p{margin:0;color:var(--mut);font-size:14px}
 .wa{background:#25d366!important;border-color:#25d366!important;color:#06311a!important;font-size:15px;min-height:46px;padding:10px 18px}
 .wa svg{width:20px;height:20px}
-.acc .li{align-items:center}.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--accl);color:var(--acct)}
+.acc .li{align-items:center;flex-wrap:wrap}.tag.esp{background:light-dark(#fff3df,#3a2c12);color:light-dark(#9a5b00,#f5c77a)}
+.codbox{border:2px dashed var(--acc);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--accl)}.codbox p{margin:0 0 6px}.codigo{font:800 22px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--acct)}.codbox textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--card);font-size:14px}.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--accl);color:var(--acct)}
 
 .box.wide{width:min(560px,100%)}
 .li small+small{margin-top:1px}
@@ -235,31 +237,29 @@ a.btn{text-decoration:none}
    <div class="alinks"><button type="button" data-ir="primeiro">Primeiro acesso</button><button type="button" data-ir="esqueci">Esqueci a senha</button></div>
   </form>
   <form id="a-primeiro" class="a-tela af" hidden novalidate>
-   <div><h2>Primeiro acesso</h2><p class="sub">Crie sua senha usando o e-mail que foi liberado para você.</p></div>
+   <div><h2>Primeiro acesso</h2><p class="sub">Use o e-mail e o código de liberação que você recebeu e crie sua senha.</p></div>
    <div class="amsg" id="m-primeiro" role="alert" hidden></div>
    <label>E-mail<input type="email" id="p-email" autocomplete="username" inputmode="email" required></label>
+   <label>Código de liberação<input id="p-cod" class="cod" placeholder="XXXX-XXXX" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="9" required></label>
    <label>Crie uma senha (mínimo 6 caracteres)<div class="pw"><input type="password" id="p-senha" autocomplete="new-password" minlength="6" required><button type="button" class="ver">Mostrar</button></div></label>
    <label>Repita a senha<div class="pw"><input type="password" id="p-senha2" autocomplete="new-password" minlength="6" required><button type="button" class="ver">Mostrar</button></div></label>
    <button class="btn pri">Criar senha e entrar</button>
    <div class="alinks"><button type="button" data-ir="entrar">‹ Voltar para entrar</button></div>
   </form>
   <form id="a-esqueci" class="a-tela af" hidden novalidate>
-   <div><h2>Esqueci a senha</h2><p class="sub">Enviaremos um link para você criar uma nova senha.</p></div>
+   <div><h2>Esqueci a senha</h2><p class="sub">Peça um código novo ao suporte pelo WhatsApp e crie sua nova senha aqui.</p></div>
    <div class="amsg" id="m-esqueci" role="alert" hidden></div>
+   <a class="btn wa" id="r-wa" target="_blank" rel="noopener" style="justify-content:center"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg> Pedir código no WhatsApp</a>
    <label>E-mail<input type="email" id="r-email" autocomplete="username" inputmode="email" required></label>
-   <button class="btn pri">Enviar link</button>
+   <label>Código de liberação<input id="r-cod" class="cod" placeholder="XXXX-XXXX" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="9" required></label>
+   <label>Nova senha (mínimo 6 caracteres)<div class="pw"><input type="password" id="r-senha" autocomplete="new-password" minlength="6" required><button type="button" class="ver">Mostrar</button></div></label>
+   <label>Repita a nova senha<div class="pw"><input type="password" id="r-senha2" autocomplete="new-password" minlength="6" required><button type="button" class="ver">Mostrar</button></div></label>
+   <button class="btn pri">Salvar nova senha e entrar</button>
    <div class="alinks"><button type="button" data-ir="entrar">‹ Voltar para entrar</button></div>
-  </form>
-  <form id="a-nova" class="a-tela af" hidden novalidate>
-   <div><h2>Nova senha</h2><p class="sub">Digite a nova senha para sua conta.</p></div>
-   <div class="amsg" id="m-nova" role="alert" hidden></div>
-   <label>Nova senha (mínimo 6 caracteres)<div class="pw"><input type="password" id="n-senha" autocomplete="new-password" minlength="6" required><button type="button" class="ver">Mostrar</button></div></label>
-   <label>Repita a nova senha<div class="pw"><input type="password" id="n-senha2" autocomplete="new-password" minlength="6" required><button type="button" class="ver">Mostrar</button></div></label>
-   <button class="btn pri">Salvar nova senha</button>
   </form>
   <div id="a-bloqueado" class="a-tela" hidden>
    <h2>Acesso ainda não liberado</h2>
-   <p class="sub">O e-mail <b id="b-email"></b> não está liberado para usar a FisioAgenda. Fale com o suporte para liberar.</p>
+   <p class="sub">O e-mail <b id="b-email"></b> não está liberado para usar a FisioAgenda. Fale com o suporte para receber um código de liberação.</p>
    <div class="af"><a class="btn pri wa" id="b-wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg> Falar no WhatsApp</a><button type="button" class="btn" id="b-sair" style="justify-content:center">Sair e entrar com outro e-mail</button></div>
   </div>
   <div id="a-erro" class="a-tela" hidden>
@@ -574,7 +574,8 @@ function laudoFill(){const p=state.lp;if(!p)return;const l=data.filter(a=>a.p==p
 
 /* ---------- Configurações e Suporte ---------- */
 function cfg(){if(!ADMIN)return ajuda();return `<div class="head"><h1>Configurações</h1></div>
- <div class="panel acc"><h3>Acesso dos clientes</h3><p class="note" style="margin-top:0">Para liberar um cliente: cadastre o e-mail dele aqui, mande o link do app e peça para ele tocar em <b>Primeiro acesso</b> e criar a senha. Cada cliente vê só os próprios dados.</p>
+ <div class="panel acc"><h3>Acesso dos clientes</h3><p class="note" style="margin-top:0">Para liberar um cliente: cadastre o nome e o e-mail dele. O app gera um <b>código de liberação</b> só dele; envie pelo WhatsApp. Ele abre o link, toca em <b>Primeiro acesso</b>, usa o código e cria a senha. Se ele esquecer a senha, gere um <b>novo código</b> e ele usa em <b>Esqueci a senha</b>. Cada cliente vê só os próprios dados.</p>
+  <div class="codbox" id="codbox" hidden></div>
   <div class="list" id="acessos"><div class="empty">Carregando…</div></div>
   <form id="aform" class="addrow"><input id="anome" placeholder="Nome do cliente" required><input id="aemail" type="email" placeholder="E-mail do cliente" required><button class="btn pri">Liberar acesso</button></form>
   <p class="note" id="amsg" role="status"></p></div>
@@ -608,7 +609,15 @@ let wipeT=0;
 async function carregarAcessos(){const box=$('#acessos');if(!box)return;
  const r=await CTX.listarAcessos();if(!$('#acessos'))return;
  if(r.erro){box.innerHTML='<div class="empty">Não foi possível carregar os acessos.</div>';return}
- box.innerHTML=r.lista.map(a=>`<div class="li"><div><b>${esc(a.nome||a.email)}</b><small>${esc(a.email)} · desde ${dbr((a.criado_em||'').slice(0,10))}</small></div>${a.admin?'<span class="tag">Administrador</span>':`<button type="button" class="btn dan" data-arem="${esc(a.email)}">Remover acesso</button>`}</div>`).join('')}
+ box.innerHTML=r.lista.map(a=>`<div class="li"><div><b>${esc(a.nome||a.email)}</b><small>${esc(a.email)} · ${a.user_id?'<span class="tag">Ativo</span>':'<span class="tag esp">Aguardando primeiro acesso</span>'}${a.admin?' <span class="tag">Administrador</span>':''}</small></div><button type="button" class="btn" data-acod="${esc(a.email)}" data-anome="${esc(a.nome||'')}" data-aativo="${a.user_id?1:''}">Novo código</button>${a.admin?'':`<button type="button" class="btn dan" data-arem="${esc(a.email)}">Remover</button>`}</div>`).join('')}
+function mostrarCodigo(email,nome,codigo,ativo){const link=CTX.linkApp;
+ const txt=ativo?`Olá${nome?', '+nome:''}! Para criar sua nova senha na FisioAgenda:\n\n1. Abra: ${link}\n2. Toque em “Esqueci a senha”\n3. E-mail: ${email}\n4. Código: ${codigo}\n5. Crie a nova senha e pronto!`
+  :`Olá${nome?', '+nome:''}! Seu acesso à FisioAgenda foi liberado.\n\n1. Abra: ${link}\n2. Toque em “Primeiro acesso”\n3. E-mail: ${email}\n4. Código de liberação: ${codigo}\n5. Crie sua senha e pronto!\n\nNo celular, dá para instalar como app: veja em Suporte.`;
+ const b=$('#codbox');b.hidden=false;
+ b.innerHTML=`<p><b>Código de ${esc(nome||email)}:</b> <span class="codigo">${esc(codigo)}</span></p><p class="note">Vale uma única vez. Envie para o cliente:</p><textarea id="codmsg" rows="7" aria-label="Mensagem para o cliente">${esc(txt)}</textarea><div class="acts" style="flex-wrap:wrap;margin-top:8px"><a class="btn pri wa" target="_blank" rel="noopener" id="codwa">Enviar pelo WhatsApp</a><button type="button" class="btn" id="codcopy">Copiar mensagem</button><button type="button" class="btn" id="codfechar">Fechar</button></div>`;
+ const upd=()=>$('#codwa').href='https://wa.me/?text='+encodeURIComponent($('#codmsg').value);upd();$('#codmsg').addEventListener('input',upd);
+ $('#codcopy').onclick=()=>{const ta=$('#codmsg');try{navigator.clipboard.writeText(ta.value).then(()=>$('#codcopy').textContent='Copiado!',()=>{ta.select();document.execCommand('copy');$('#codcopy').textContent='Copiado!'})}catch(e){ta.select();document.execCommand('copy');$('#codcopy').textContent='Copiado!'}};
+ $('#codfechar').onclick=()=>{b.hidden=true;b.innerHTML=''};b.scrollIntoView({behavior:'smooth',block:'center'})}
 
 function render(){if(state.page=='cfg'&&!ADMIN)state.page='ajuda';nav();const P={...Object.fromEntries(PAGES),...EXTRA};$('#crumb').textContent=P[state.page];
  $('#view').innerHTML={agenda,pac:pacientes,dash,fin,msg,res,laudo,cfg,ajuda}[state.page]();
@@ -671,7 +680,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id=='md'&&t.value){state.md=t.value;render()}});
 document.addEventListener('submit',e=>{if(e.target.id!='aform')return;e.preventDefault();
  const em=$('#aemail').value.trim().toLowerCase(),nm=$('#anome').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#amsg').textContent='Digite um e-mail válido.';return}
- $('#amsg').textContent='Liberando…';CTX.liberarAcesso(em,nm).then(r=>{$('#amsg').textContent=r.erro?(r.duplicado?'Este e-mail já está liberado.':'Não foi possível liberar.'):'Acesso liberado para '+em+'. Agora envie o link do app para o cliente.';if(!r.erro)$('#aform').reset();carregarAcessos()})});
+ $('#amsg').textContent='Liberando…';CTX.liberarAcesso(em,nm).then(r=>{$('#amsg').textContent=r.erro?(r.duplicado?'Este e-mail já está liberado. Use “Novo código” na lista.':'Não foi possível liberar.'):'Acesso liberado para '+em+'.';if(!r.erro){$('#aform').reset();mostrarCodigo(em,nm,r.codigo,false)}carregarAcessos()})});
 document.addEventListener('submit',e=>{if(e.target.id!='dform')return;e.preventDefault();
  desp.push({id:Math.max(0,...desp.map(d=>d.id))+1,m:ymd(state.fm).slice(0,7),n:$('#dn').value.trim(),v:+$('#dv').value||0});save();render()});
 function copyText(id,btn){const ta=$('#mt'+id),done=()=>{btn.textContent='Copiado!';setTimeout(()=>btn.textContent='Copiar texto',1500)};
@@ -705,6 +714,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const ar=t.closest('[data-arem]');if(ar){if(ar.dataset.ok!=='1'){ar.dataset.ok='1';ar.textContent='Confirmar remoção';setTimeout(()=>{if(ar.isConnected){ar.dataset.ok='';ar.textContent='Remover acesso'}},5000);return}
   CTX.removerAcesso(ar.dataset.arem).then(r=>{$('#amsg').textContent=r.erro?'Não foi possível remover.':'Acesso removido.';carregarAcessos()});return}
  if(t.closest('#sair'))return CTX.sair();
+ const ac=t.closest('[data-acod]');if(ac){ac.disabled=true;CTX.gerarCodigo(ac.dataset.acod).then(r=>{ac.disabled=false;if(r.erro){$('#amsg').textContent='Não foi possível gerar o código.';return}mostrarCodigo(ac.dataset.acod,ac.dataset.anome,r.codigo,!!ac.dataset.aativo)});return}
  const wp=t.closest('#wipe');if(wp){if(!wipeT){wp.textContent='Tem certeza? Clique de novo para apagar tudo';wipeT=setTimeout(()=>{wipeT=0;const b=$('#wipe');if(b)b.textContent='Apagar todos os dados'},5000);return}
   clearTimeout(wipeT);wipeT=0;data=[];desp=[];comp=[];espera=[];laudos={};save();state.page='agenda';render();return}
  if(t.closest('#lclear')){delete laudos[LK()];save();render();return}
@@ -740,7 +750,7 @@ const SUPABASE_KEY='sb_publishable_xyZJ_oAl3R-FnNPn4WaY_g_nkMMGC4B';
 const SUPORTE_WA='5535974009617';
 const waLink=t=>'https://wa.me/'+SUPORTE_WA+'?text='+encodeURIComponent(t);
 const $=s=>document.querySelector(s);
-const telas=['carregando','entrar','primeiro','esqueci','nova','bloqueado','erro'];
+const telas=['carregando','entrar','primeiro','esqueci','bloqueado','erro'];
 const mostrar=t=>{telas.forEach(x=>{const el=$('#a-'+x);if(el)el.hidden=x!==t});const f=$('#a-'+t+' input');if(f)setTimeout(()=>f.focus(),30)};
 const msg=(t,texto,tipo='err')=>{const m=$('#m-'+t);if(!m)return;m.textContent=texto||'';m.className='amsg '+tipo;m.hidden=!texto};
 const ocupado=(form,sim)=>{const b=form.querySelector('.btn.pri');if(b){b.disabled=sim;if(sim){b.dataset.t=b.textContent;b.textContent='Aguarde…'}else if(b.dataset.t)b.textContent=b.dataset.t}};
@@ -755,13 +765,28 @@ const traduz=e=>{const m=(e&&(e.message||e.error_description||e.msg))||'';
  if(/fetch|network|Failed/i.test(m))return 'Sem conexão com a internet. Tente de novo.';
  return 'Não foi possível concluir. Tente de novo.'};
 $('#h-wa').href=waLink('Olá, Fabiano! Preciso de ajuda para entrar na FisioAgenda.');
+$('#r-wa').href=waLink('Olá, Fabiano! Esqueci minha senha da FisioAgenda. Pode me mandar um código novo?');
+document.querySelectorAll('.cod').forEach(i=>i.addEventListener('input',()=>{let v=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);i.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v}));
 document.querySelectorAll('.ver').forEach(b=>b.addEventListener('click',()=>{const i=b.previousElementSibling;i.type=i.type=='password'?'text':'password';b.textContent=i.type=='password'?'Mostrar':'Ocultar'}));
 document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.ir,em=$('#e-email').value||$('#p-email').value||$('#r-email').value;['e-email','p-email','r-email'].forEach(i=>{if(!$('#'+i).value)$('#'+i).value=em});msg(t,'');mostrar(t)}));
 
-const recuperando=/type=recovery/.test(location.hash);
 if(!window.supabase){mostrar('erro');return}
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const destino=location.origin+location.pathname;
+async function usarCodigo(email,codigo,senha){
+ try{const r=await fetch(SUPABASE_URL+'/functions/v1/fisio-acesso',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({email,codigo,senha})});
+  const j=await r.json().catch(()=>({}));if(r.ok&&j.ok)return null;
+  return j.erro=='bloqueado'?'Este código foi bloqueado depois de muitas tentativas. Peça um código novo ao suporte.':j.erro=='senha'?'Não foi possível usar essa senha. Use pelo menos 6 caracteres.':j.erro=='invalido'?'E-mail ou código de liberação incorreto. Confira e tente de novo.':'Não foi possível concluir agora. Tente de novo em instantes.'}
+ catch(e){return 'Sem conexão com a internet. Tente de novo.'}}
+async function codigoESenha(t,email,codigo,senha,senha2){
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return msg(t,'Digite um e-mail válido.');
+ if(codigo.replace(/[^A-Z0-9]/gi,'').length!==8)return msg(t,'O código de liberação tem 8 letras e números, como K7P2-9XMA.');
+ if(senha.length<6)return msg(t,'A senha precisa ter pelo menos 6 caracteres.');if(senha!==senha2)return msg(t,'As duas senhas não são iguais.');
+ const f=$('#a-'+t);ocupado(f,true);msg(t,'');
+ const erro=await usarCodigo(email,codigo,senha);
+ if(erro){ocupado(f,false);return msg(t,erro)}
+ const {data,error}=await sb.auth.signInWithPassword({email,password:senha});ocupado(f,false);
+ if(error)return msg(t,traduz(error));entrar(data.session)}
 
 /* ----- armazenamento: memória + nuvem ----- */
 const CACHE={};let uid=null,pend=false,tmr=0,ultimo=null,salvandoAgora=null,app=null;
@@ -783,8 +808,9 @@ document.addEventListener('visibilitychange',async()=>{
 window.addEventListener('beforeunload',e=>{if(pend||salvandoAgora){salvar();e.preventDefault();e.returnValue=''}});
 
 /* ----- administração de acessos ----- */
-const listarAcessos=async()=>{const {data,error}=await sb.from('fisio_acesso').select('email,nome,admin,criado_em').order('admin',{ascending:false}).order('criado_em');return error?{erro:1}:{lista:data}};
-const liberarAcesso=async(email,nome)=>{const {error}=await sb.from('fisio_acesso').insert({email,nome});return error?{erro:1,duplicado:error.code==='23505'}:{}};
+const listarAcessos=async()=>{const {data,error}=await sb.from('fisio_acesso').select('email,nome,admin,criado_em,user_id,codigo_gerado_em').order('admin',{ascending:false}).order('criado_em');return error?{erro:1}:{lista:data}};
+const gerarCodigo=async email=>{const {data,error}=await sb.rpc('fisio_gerar_codigo',{p_email:email});return error?{erro:1}:{codigo:data}};
+const liberarAcesso=async(email,nome)=>{const {error}=await sb.from('fisio_acesso').insert({email,nome});if(error)return {erro:1,duplicado:error.code==='23505'};return gerarCodigo(email)};
 const removerAcesso=async email=>{const {error}=await sb.from('fisio_acesso').delete().eq('email',email).eq('admin',false);return error?{erro:1}:{}};
 const sair=async()=>{if(pend)await salvar();await sb.auth.signOut();location.replace(destino)};
 
@@ -793,7 +819,7 @@ let iniciado=false;
 async function entrar(session){if(iniciado)return;mostrar('carregando');
  try{
   const email=(session.user.email||'').toLowerCase();
-  const {data:acc,error:e1}=await sb.from('fisio_acesso').select('email,admin').eq('email',email).maybeSingle();
+  const {data:acc,error:e1}=await sb.from('fisio_acesso').select('email,admin').eq('user_id',session.user.id).maybeSingle();
   if(e1)throw e1;
   if(!acc){$('#b-email').textContent=email;$('#b-wa').href=waLink('Olá, Fabiano! Quero liberar meu acesso à FisioAgenda. Meu e-mail é '+email+'.');mostrar('bloqueado');return}
   const {data:reg,error:e2}=await sb.from('fisio_dados').select('dados,atualizado_em').eq('user_id',session.user.id).maybeSingle();
@@ -801,7 +827,7 @@ async function entrar(session){if(iniciado)return;mostrar('carregando');
   uid=session.user.id;
   if(reg){ultimo=reg.atualizado_em;for(const k in reg.dados||{})CACHE[k]=typeof reg.dados[k]=='string'?reg.dados[k]:JSON.stringify(reg.dados[k])}
   iniciado=true;$('#auth').hidden=true;document.querySelector('.app').hidden=false;
-  app=window.iniciarApp({kv:KV,admin:!!acc.admin,email,waLink,sair,listarAcessos,liberarAcesso,removerAcesso});
+  app=window.iniciarApp({kv:KV,admin:!!acc.admin,email,waLink,sair,listarAcessos,liberarAcesso,removerAcesso,gerarCodigo,linkApp:destino});
   if(!reg){pend=true;salvar()}
  }catch(e){console.error(e);mostrar('erro')}}
 
@@ -812,27 +838,12 @@ $('#a-entrar').addEventListener('submit',async e=>{e.preventDefault();const f=e.
  ocupado(f,true);msg('entrar','');const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});ocupado(f,false);
  if(error)return msg('entrar',traduz(error));entrar(data.session)});
 
-$('#a-primeiro').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,em=$('#p-email').value.trim(),pw=$('#p-senha').value,pw2=$('#p-senha2').value;
- if(!em)return msg('primeiro','Digite seu e-mail.');if(pw.length<6)return msg('primeiro','A senha precisa ter pelo menos 6 caracteres.');if(pw!==pw2)return msg('primeiro','As duas senhas não são iguais.');
- ocupado(f,true);msg('primeiro','');const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:destino}});ocupado(f,false);
- if(error)return msg('primeiro',traduz(error));
- if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return msg('primeiro','Este e-mail já tem senha criada. Use “Entrar” ou “Esqueci a senha”.');
- if(data.session)return entrar(data.session);
- $('#e-email').value=em;mostrar('entrar');msg('entrar','Quase lá! Enviamos um link de confirmação para '+em+'. Abra seu e-mail, toque no link e depois entre aqui com sua senha.','ok')});
+$('#a-primeiro').addEventListener('submit',e=>{e.preventDefault();codigoESenha('primeiro',$('#p-email').value.trim().toLowerCase(),$('#p-cod').value,$('#p-senha').value,$('#p-senha2').value)});
 
-$('#a-esqueci').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,em=$('#r-email').value.trim();if(!em)return msg('esqueci','Digite seu e-mail.');
- ocupado(f,true);const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:destino});ocupado(f,false);
- if(error)return msg('esqueci',traduz(error));msg('esqueci','Se este e-mail estiver cadastrado, você vai receber um link para criar a nova senha. Confira também a caixa de spam.','ok')});
+$('#a-esqueci').addEventListener('submit',e=>{e.preventDefault();codigoESenha('esqueci',$('#r-email').value.trim().toLowerCase(),$('#r-cod').value,$('#r-senha').value,$('#r-senha2').value)});
 
-$('#a-nova').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,pw=$('#n-senha').value,pw2=$('#n-senha2').value;
- if(pw.length<6)return msg('nova','A senha precisa ter pelo menos 6 caracteres.');if(pw!==pw2)return msg('nova','As duas senhas não são iguais.');
- ocupado(f,true);const {error}=await sb.auth.updateUser({password:pw});ocupado(f,false);
- if(error)return msg('nova',traduz(error));history.replaceState(null,'',destino);const {data}=await sb.auth.getSession();if(data.session)entrar(data.session);else mostrar('entrar')});
-
-sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){mostrar('nova');return}
- if(ev==='SIGNED_OUT'&&iniciado)location.replace(destino)});
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'&&iniciado)location.replace(destino)});
 (async()=>{try{const {data,error}=await sb.auth.getSession();if(error)throw error;
- if(recuperando&&data.session)return mostrar('nova');
  if(/error_description=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',destino);mostrar('entrar');msg('entrar',/expired|invalid/i.test(p.get('error_description')||'')?'O link expirou ou já foi usado. Peça um novo em “Esqueci a senha”.':'Não foi possível usar o link. Tente de novo.');return}
  if(data.session)entrar(data.session);else mostrar('entrar')}catch(e){console.error(e);mostrar('erro')}})();
 })();
