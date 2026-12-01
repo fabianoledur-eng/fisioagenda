@@ -79,7 +79,8 @@ h1{font-size:14px;line-height:1.3;margin:0 auto 0 0;font-weight:600;color:var(--
 .ev em{font-style:normal;font-weight:500;opacity:.92;font-size:11px;white-space:nowrap}.ev span{opacity:.92;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev.st-esp{background-image:repeating-linear-gradient(135deg,#fff3 0 6px,transparent 6px 12px)}
 .ev.st-alta b:before{content:"✓ ";font-weight:800}
-.ev.st-can{opacity:.45;text-decoration:line-through}
+.ev.st-can,.ev.st-des{opacity:.5;text-decoration:line-through;filter:saturate(.35)}
+.ev .niv{font-style:normal;margin-right:3px}
 .ev.dim{opacity:.2}
 .ev:hover{filter:brightness(1.07);z-index:3}
 .now{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:0;pointer-events:none;opacity:.85}
@@ -90,6 +91,7 @@ h1{font-size:14px;line-height:1.3;margin:0 auto 0 0;font-weight:600;color:var(--
 .mc.out{opacity:.4}.mc .d{font-weight:700;margin-bottom:4px}.mc.today .d{color:var(--acct)}
 .mc .p{border-radius:5px;color:#fff;padding:1px 6px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.legend .lg-des{text-decoration:line-through}.legend .lg-des:before{background:#9aa5a2!important}
 .legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
 .dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .dlg.open{display:flex}
@@ -111,6 +113,10 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{co
 td.r,th.r{text-align:right}
 .note{font-size:12px;color:var(--mut)}
 .mtog{display:none}
+.niver{display:flex;flex-direction:column;gap:8px}
+.nv{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:light-dark(#fff4e5,#33261a);border:1px solid light-dark(#f6cf95,#6b4d24);border-radius:12px;padding:10px 14px}
+.nv>div{flex:1 1 200px}.nv b{display:block}.nv small{color:var(--mut)}
+.bolo{font-size:26px;line-height:1}.li .bolo{font-size:20px}
 /* ---------- Tela de entrada ---------- */
 .app[hidden],.auth[hidden],.a-tela[hidden],[hidden]{display:none!important}
 .auth{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(1200px 600px at 10% -10%,#1d6b58 0,transparent 60%),#0f3a33;color:#fff}
@@ -302,6 +308,7 @@ a.btn{text-decoration:none}
   <label>Procedimento<select id="ft"></select></label>
   <label>Status<select id="fst"></select></label>
   <label>Telefone (WhatsApp)<input id="ftel" inputmode="tel" placeholder="(35) 99999-9999"></label>
+  <label>Data de nascimento<input type="date" id="fnasc" max="2100-12-31"></label>
   <label>Valor (R$)<input id="fv" type="number" min="0" step="0.01"></label>
   <label>Pagamento<select id="fpg"></select></label>
   <label class="w">Observações<textarea id="fo" rows="2"></textarea></label>
@@ -342,7 +349,8 @@ let H0=7,H1=21;const PX=76;
 const TIPOS=[['Avaliação','#2f7de1'],['Ortopedia','#18a974'],['Geriatria','#8b5cf6'],['Hipopressivo','#f08c1a']];
 const OLD={Pilates:'Hipopressivo',RPG:'Ortopedia',Esportiva:'Ortopedia',Drenagem:'Ortopedia','Neurológica':'Geriatria','Respiratória':'Geriatria'};
 const COR=Object.fromEntries(TIPOS);
-const ST={ag:'Agendado',cf:'Confirmado',alta:'Em alta'};
+const ST={ag:'Agendado',cf:'Confirmado',alta:'Em alta',des:'Desmarcado'};
+const ativo=a=>a.st!='can'&&a.st!='des';
 const CRED='#dc2626';const CTIP=[['Reunião escolar',CRED],['Médico',CRED],['Pessoal',CRED]];const CCOR=Object.fromEntries(CTIP);
 const PRECO={'Avaliação':150,'Ortopedia':120,'Geriatria':130,'Hipopressivo':110};
 try{const p=JSON.parse(KV.getItem('fisioagenda_precos')||'{}');for(const k in PRECO)if(+p[k]>=0&&p[k]!==null&&p[k]!=='')PRECO[k]=+p[k]}catch(e){}
@@ -370,7 +378,7 @@ function hist(){
   out.push({id:id++,p,tel:telOf(p),d:ymd(add(w,wk*7+d)),h,du,s:d%2?'Studio Principal':'Studio Secundário',t,st:can?'can':'alta',v:PRECO[t],
    pg:can?'pend':(i+wk)%7==0?'pend':['pix','cartao','dinheiro','convenio','pix'][(i+d)%5],dor:can?'':String(Math.max(1,Math.round(8-cnt[p]*.8+((i+wk)%3)*.5))),o:''})});
  return out.filter(a=>a.d<today)}
-function seed(){return [...hist(),...weekSeed(0,1),...weekSeed(1,100)]}
+function seed(){const l=[...hist(),...weekSeed(0,1),...weekSeed(1,100)],h=new Date(),nm={};NOMES.forEach((p,i)=>{const d=i==0?h:i==1?add(h,3):new Date(1950+i*4,(i*5)%12,1+(i*7)%27);nm[p]=(i<2?(1980+i*7)+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()):ymd(d))});l.forEach(a=>{if(nm[a.p])a.nasc=nm[a.p]});return l}
 function weekSeed(wk,id){
  const nomes=NOMES;
  const w=add(mon(new Date()),wk*7),out=[];
@@ -417,23 +425,41 @@ const fmt=d=>d.getDate()+' '+MESES[d.getMonth()];
 function match(a){return!state.q||(a.p||a.n||'').toLowerCase().includes(state.q)}
 const comps=k=>comp.filter(c=>c.d==k).map(c=>({...c,kind:'c',du:Math.max(15,toMin(c.f||c.h)-toMin(c.h))||60}));
 
+
+/* ---------- Aniversários ---------- */
+function nascOf(p){if(!p)return '';let n='';data.forEach(a=>{if(a.p==p&&a.nasc)n=a.nasc});return n}
+function telOfP(p){const o=data.find(a=>a.p==p&&a.tel);return o?o.tel:''}
+function aniversarios(dias){const hoje=new Date();hoje.setHours(0,0,0,0);const vistos={},out=[];
+ data.forEach(a=>{if(!a.nasc||vistos[a.p])return;vistos[a.p]=1;const n=parse(a.nasc);if(isNaN(n))return;
+  let prox=new Date(hoje.getFullYear(),n.getMonth(),n.getDate());if(prox<hoje)prox=new Date(hoje.getFullYear()+1,n.getMonth(),n.getDate());
+  const falta=Math.round((prox-hoje)/864e5);if(falta<=dias)out.push({p:a.p,nasc:a.nasc,falta,idade:prox.getFullYear()-n.getFullYear(),data:prox})});
+ return out.sort((x,y)=>x.falta-y.falta||x.p.localeCompare(y.p))}
+const ehNiver=(p,k)=>{const n=nascOf(p);return !!n&&n.slice(5)==k.slice(5)};
+function msgParabens(p){const nome=p.split(' ')[0],ass=(prof&&prof.pnome)?prof.pnome:'sua fisioterapeuta';
+ return `Feliz aniversário, ${nome}! 🎉 Desejo muita saúde, alegria e um novo ano cheio de conquistas. Um abraço, ${ass}.`}
+function avisoNiver(){const l=aniversarios(0);if(!l.length)return '';
+ return `<div class="niver" role="status">${l.map(x=>{const tel=(telOfP(x.p)||'').replace(/\D/g,'');
+  return `<div class="nv"><span class="bolo" aria-hidden="true">🎂</span><div><b>Hoje é aniversário de ${esc(x.p)}</b><small>Completa ${x.idade} anos</small></div>${tel?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/55${tel}?text=${encodeURIComponent(msgParabens(x.p))}">Mandar parabéns</a>`:'<small>Sem telefone cadastrado</small>'}</div>`}).join('')}</div>`}
+function painelNiver(){const l=aniversarios(30);
+ return `<div class="panel"><h3>Aniversários (próximos 30 dias)</h3><div class="list">${l.map(x=>`<div class="li"><span class="bolo" aria-hidden="true">🎂</span><div><b>${esc(x.p)}</b><small>${x.falta==0?'Hoje':x.falta==1?'Amanhã':dbr(ymd(x.data)).slice(0,5)+' · em '+x.falta+' dias'} · faz ${x.idade} anos</small></div></div>`).join('')||'<div class="empty">Nenhum aniversário nos próximos 30 dias. Cadastre a data de nascimento ao agendar.</div>'}</div></div>`}
+
 function agenda(){
  const today=ymd(new Date()),w0=mon(new Date()),w1=add(w0,6);
  const inW=a=>{const d=parse(a.d);return d>=w0&&d<=w1};
  const[a,b]=range();
  const rng=state.view=='mes'?MESES[a.getMonth()]+' '+a.getFullYear():state.view=='dia'?DIAS[a.getDay()]+', '+fmt(a)+' '+a.getFullYear():fmt(a)+' — '+fmt(b)+' '+b.getFullYear();
- return `<div class="head"><h1>Agenda</h1>
+ return `${avisoNiver()}<div class="head"><h1>Agenda</h1>
  <button type="button" class="pill" id="bw">● ${espera.length} em espera</button>
  <button type="button" class="btn" id="bw2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lista de espera</button>
  <button type="button" class="btn pri" id="bnew">+ Novo</button></div>
  <div class="stats">
- <div class="stat"><i>▦</i><div><small>Hoje</small><b>${data.filter(x=>x.d==today&&x.st!='can').length}</b></div></div>
+ <div class="stat"><i>▦</i><div><small>Hoje</small><b>${data.filter(x=>x.d==today&&ativo(x)).length}</b></div></div>
  <div class="stat"><i>✓</i><div><small>Em alta</small><b>${data.filter(x=>inW(x)&&x.st=='alta').length}</b></div></div>
  <div class="stat"><i>◷</i><div><small>Confirmados</small><b>${data.filter(x=>inW(x)&&x.st=='cf').length}</b></div></div></div>
  <div class="bar"><button type="button" class="btn" id="prev" aria-label="Anterior">‹</button><button type="button" class="btn pri" id="hoje">Hoje</button><button type="button" class="btn" id="next" aria-label="Próximo">›</button><span class="rng">${rng}</span>
  <div class="seg">${[['mes','Mês'],['semana','Semana'],['dia','Dia']].map(([k,l])=>`<button type="button" data-v="${k}" class="${state.view==k?'on':''}">${l}</button>`).join('')}</div></div>
  <div class="cal" id="cal">${state.view=='mes'?month():week()}</div>
- <div class="legend">${TIPOS.map(([t,c])=>`<span style="--c:${c}">${t}</span>`).join('')}</div>
+ <div class="legend">${TIPOS.map(([t,c])=>`<span style="--c:${c}">${t}</span>`).join('')}<span class="lg-des">Desmarcado (riscado)</span></div>
  <p class="note">Clique num horário vazio para agendar um atendimento ou um compromisso. Tudo é salvo automaticamente na nuvem e aparece igual no notebook e no celular.</p>`}
 
 function lanes(list){const s=[...list].sort((a,b)=>toMin(a.h)-toMin(b.h));let cl=[],end=0,lanesEnd=[];
@@ -455,7 +481,7 @@ function week(){
   html+=`<div class="col${we?' we':''}" data-d="${k}" style="height:${h}px">`;
   ev.forEach(a=>{const top=(toMin(a.h)-H0*60)/60*PX,ht=Math.max(a.du/60*PX-3,30),w=100/a._n;
    if(a.kind=='c'){html+=`<button type="button" class="ev comp${match(a)?'':' dim'}" data-cid="${a.id}" title="${esc(a.c)} · ${esc(a.n)}" style="top:${top+1}px;height:${ht}px;left:calc(${a._l*w}% + 3px);width:calc(${w}% - 6px);background-color:${CCOR[a.c]||'#64748b'}">${ht<56&&days.length>1?`<b>${esc(a.n||a.c)} <em>${esc(a.h)}</em></b>`:`<b>${esc(a.n||a.c)}</b><span>${esc(a.h)}–${esc(a.f)} · ${esc(a.c)}</span>`}</button>`;return}
-   html+=`<button type="button" class="ev st-${a.st}${match(a)?'':' dim'}" data-id="${a.id}" title="${esc(a.p)} · ${esc(a.t)} · ${ST[a.st]}" style="top:${top+1}px;height:${ht}px;left:calc(${a._l*w}% + 3px);width:calc(${w}% - 6px);background-color:${COR[a.t]||'#64748b'}">${ht<56&&days.length>1?`<b>${esc(a.p)} <em>${esc(a.h)}</em></b>`:`<b>${esc(a.p)}</b><span>${esc(a.h)} · ${esc(a.t)}</span>`}</button>`});
+   html+=`<button type="button" class="ev st-${a.st}${match(a)?'':' dim'}" data-id="${a.id}" title="${esc(a.p)} · ${esc(a.t)} · ${ST[a.st]}" style="top:${top+1}px;height:${ht}px;left:calc(${a._l*w}% + 3px);width:calc(${w}% - 6px);background-color:${COR[a.t]||'#64748b'}">${ht<56&&days.length>1?`<b>${ehNiver(a.p,k)?'<i class="niv" title="Aniversário">🎂</i>':''}${esc(a.p)} <em>${esc(a.h)}</em></b>`:`<b>${ehNiver(a.p,k)?'<i class="niv" title="Aniversário">🎂</i>':''}${esc(a.p)}</b><span>${esc(a.h)} · ${esc(a.t)}</span>`}</button>`});
   if(k==today){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=H0*60&&m<=H1*60)html+=`<div class="now" style="top:${(m-H0*60)/60*PX}px"></div>`}
   html+='</div>'});
  return html+'</div>'}
@@ -469,15 +495,15 @@ function pacientes(){const m={};data.forEach(a=>{(m[a.p]??={n:0,last:'',next:''}
  const rows=Object.entries(m).filter(([p])=>!state.q||p.toLowerCase().includes(state.q)).sort();
  const f=s=>s?s.split('-').reverse().join('/'):'—';
  return `<div class="head"><h1>Pacientes</h1><button type="button" class="btn pri" id="bnew">+ Novo atendimento</button></div>
- <div class="panel"><table class="stack"><thead><tr><th>Paciente</th><th class="r">Sessões</th><th>Última</th><th>Próxima</th></tr></thead><tbody>${rows.map(([p,r])=>`<tr><td><b>${esc(p)}</b></td><td class="r">${r.n}</td><td>${f(r.last)}</td><td>${f(r.next)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Nenhum paciente encontrado.</td></tr>'}</tbody></table></div>`}
-function dash(){const t=ymd(new Date()),hj=data.filter(a=>a.d==t&&a.st!='can').sort((a,b)=>toMin(a.h)-toMin(b.h));
+ <div class="panel"><table class="stack"><thead><tr><th>Paciente</th><th>Aniversário</th><th class="r">Sessões</th><th>Última</th><th>Próxima</th></tr></thead><tbody>${rows.map(([p,r])=>`<tr><td><b>${esc(p)}</b>${ehNiver(p,ymd(new Date()))?' 🎂':''}</td><td>${nascOf(p)?dbr(nascOf(p)).slice(0,5):'—'}</td><td class="r">${r.n}</td><td>${f(r.last)}</td><td>${f(r.next)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhum paciente encontrado.</td></tr>'}</tbody></table></div>`}
+function dash(){const t=ymd(new Date()),hj=data.filter(a=>a.d==t&&ativo(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
  const por=TIPOS.map(([k,c])=>[k,c,data.filter(a=>a.t==k).length]),mx=Math.max(1,...por.map(x=>x[2]));
- return `<div class="head"><h1>Dashboard</h1></div><div class="stats" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+ return `${avisoNiver()}<div class="head"><h1>Dashboard</h1></div>${painelNiver()}<div class="stats" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
  <div class="panel"><h3 style="margin:0 0 10px">Atendimentos de hoje</h3><div class="list">${hj.map(a=>`<div class="li"><span class="dot" style="background:${COR[a.t]}"></span><div><b>${esc(a.h)} · ${esc(a.p)}</b><small>${esc(a.t)}</small></div><small>${ST[a.st]}</small></div>`).join('')||'<div class="empty">Nenhum atendimento hoje.</div>'}</div></div>
  <div class="panel"><h3 style="margin:0 0 10px">Por procedimento</h3>${por.map(([k,c,n])=>`<div style="display:grid;grid-template-columns:100px minmax(0,1fr) 30px;gap:8px;align-items:center;margin:6px 0;font-size:13px"><span>${k}</span><div style="background:var(--line);border-radius:5px;height:10px"><div style="width:${n/mx*100}%;background:${c};height:100%;border-radius:5px"></div></div><b style="text-align:right">${n}</b></div>`).join('')}</div></div>`}
 const bars=rows=>{const mx=Math.max(1,...rows.map(r=>r[2]));return rows.map(([k,c,n])=>`<div class="hb"><span>${esc(k)}</span><div><i style="width:${n/mx*100}%;background:${c}"></i></div><b>${brl(n)}</b></div>`).join('')};
 const dbr=s=>esc(String(s||'').split('-').reverse().join('/'));
-function fin(){const M=state.fm,mk=ymd(M).slice(0,7),inM=data.filter(a=>a.d.startsWith(mk)&&a.st!='can');
+function fin(){const M=state.fm,mk=ymd(M).slice(0,7),inM=data.filter(a=>a.d.startsWith(mk)&&ativo(a));
  const con=inM.filter(a=>a.st=='alta'),sum=l=>l.reduce((s,a)=>s+(+a.v||0),0);
  const fat=sum(con),rec=sum(con.filter(a=>a.pg!='pend')),pend=con.filter(a=>a.pg=='pend'),prev=sum(inM.filter(a=>a.st!='alta'));
  const dm=desp.filter(d=>d.m==mk),td=dm.reduce((s,d)=>s+(+d.v||0),0),luc=rec-td;
@@ -498,7 +524,7 @@ function fin(){const M=state.fm,mk=ymd(M).slice(0,7),inM=data.filter(a=>a.d.star
  <form id="dform" class="addrow"><input id="dn" placeholder="Nova despesa (ex.: contador)" required><input id="dv" type="number" step="0.01" min="0" placeholder="R$" required><button class="btn pri">Adicionar</button></form></div>`}
 function msgText(a){const first=a.p.split(' ')[0],tom=a.d==ymd(add(new Date(),1)),hoje=a.d==ymd(new Date());
  return `Olá, ${first}! Passando para lembrar da sua sessão de ${a.t} ${hoje?'hoje':tom?'amanhã':'no dia '+dbr(a.d)}, às ${a.h}. Pode confirmar respondendo SIM? Obrigado!`}
-function msg(){const l=data.filter(a=>a.d==state.md&&a.st!='can'&&match(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
+function msg(){const l=data.filter(a=>a.d==state.md&&ativo(a)&&match(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
  return `<div class="head"><h1>Mensagens</h1><label class="btn">Dia <input type="date" id="md" value="${state.md}" style="border:0;background:none"></label></div>
  <p class="note" style="margin:0">Lembretes prontos para enviar pelo WhatsApp a cada paciente do dia escolhido. O botão abre o WhatsApp com o texto já escrito; você só aperta enviar.</p>
  <div class="list">${l.map(a=>{const t=msgText(a),n=(a.tel||'').replace(/\D/g,'');return `<div class="panel msg"><div class="mh"><span class="dot" style="background:${COR[a.t]}"></span><div><b>${esc(a.h)} · ${esc(a.p)}</b><small>${esc(a.tel)||'sem telefone'} · ${ST[a.st]}</small></div></div>
@@ -506,7 +532,7 @@ function msg(){const l=data.filter(a=>a.d==state.md&&a.st!='can'&&match(a)).sort
  <div class="acts" style="margin-top:8px;flex-wrap:wrap">${n?`<a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/55${n}?text=${encodeURIComponent(t)}" data-wa="${a.id}">Abrir no WhatsApp</a>`:''}<button type="button" class="btn" data-copy="${a.id}">Copiar texto</button>${a.st!='cf'&&a.st!='alta'?`<button type="button" class="btn" data-cf="${a.id}">Marcar confirmado</button>`:''}</div></div>`}).join('')||'<div class="panel empty">Nenhum atendimento neste dia.</div>'}</div>`}
 function res(){const pats=[...new Set(data.map(a=>a.p))].sort();if(!pats.includes(state.rp))state.rp=pats[0]||'';
  const info=p=>{const l=data.filter(a=>a.p==p&&a.d<=ymd(new Date())).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
-  const c=l.filter(a=>a.st=='alta'),f=l.filter(a=>a.st=='can').length,d=c.filter(a=>a.dor!==''&&a.dor!=null).map(a=>({d:a.d,v:+a.dor}));
+  const c=l.filter(a=>a.st=='alta'),f=l.filter(a=>a.st=='can'||a.st=='des').length,d=c.filter(a=>a.dor!==''&&a.dor!=null).map(a=>({d:a.d,v:+a.dor}));
   return{c:c.length,last:c[c.length-1]?.d,f,pres:c.length+f?Math.round(c.length/(c.length+f)*100):0,d,ini:d[0]?.v,at:d[d.length-1]?.v}};
  const all=pats.map(p=>[p,info(p)]).filter(([,i])=>i.c||i.f),cur=info(state.rp);
  const red=i=>i.d.length>1&&i.ini?Math.round((i.ini-i.at)/i.ini*100):null;
@@ -518,7 +544,7 @@ function res(){const pats=[...new Set(data.map(a=>a.p))].sort();if(!pats.include
  <div class="stat"><div><small>Dor inicial → atual (EVA)</small><b>${cur.ini??'—'} → ${cur.at??'—'}</b></div></div>
  <div class="stat"><div><small>Redução da dor</small><b style="color:${r>0?'var(--acc)':'var(--ink)'}">${r==null?'—':r+'%'}</b></div></div></div>
  <div class="panel"><h3>Evolução da dor de ${esc(state.rp)} (escala EVA 0–10)</h3>${cur.d.length>1?'<div class="fig" id="chart"><svg></svg></div>':'<div class="empty">Ainda não há registros de dor suficientes para este paciente.</div>'}</div>
- <div class="panel"><h3>Todos os pacientes</h3><table class="stack"><thead><tr><th>Paciente</th><th class="r">Sessões</th><th class="r">Última sessão</th><th class="r">Dor (início → hoje)</th></tr></thead><tbody>${all.map(([p,i])=>`<tr class="clk" data-rpt="${esc(p)}"><td><b>${esc(p)}</b></td><td class="r">${i.c}</td><td class="r">${i.last?dbr(i.last):'—'}</td><td class="r">${i.ini??'—'} → ${i.at??'—'}${red(i)?` <span style="color:${red(i)>0?'var(--acc)':'var(--red)'}">(${red(i)>0?'−':'+'}${Math.abs(red(i))}%)</span>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+ <div class="panel"><h3>Todos os pacientes</h3><table class="stack"><thead><tr><th>Paciente</th><th class="r">Sessões</th><th class="r">Desmarcadas</th><th class="r">Última sessão</th><th class="r">Dor (início → hoje)</th></tr></thead><tbody>${all.map(([p,i])=>`<tr class="clk" data-rpt="${esc(p)}"><td><b>${esc(p)}</b></td><td class="r">${i.c}</td><td class="r">${i.f}</td><td class="r">${i.last?dbr(i.last):'—'}</td><td class="r">${i.ini??'—'} → ${i.at??'—'}${red(i)?` <span style="color:${red(i)>0?'var(--acc)':'var(--red)'}">(${red(i)>0?'−':'+'}${Math.abs(red(i))}%)</span>`:''}</td></tr>`).join('')}</tbody></table></div>`}
 function drawChart(){const box=$('#chart');if(!box)return;const s=box.querySelector('svg'),d=data.filter(a=>a.p==state.rp&&a.st=='alta'&&a.dor!==''&&a.dor!=null&&a.d<=ymd(new Date())).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,L=34,R=16,T=14,B=30,n=d.length;if(!W)return;
   const x=i=>L+(n<2?0:i*(W-L-R)/(n-1)),y=v=>T+(10-v)*(H-T-B)/10,small=W<520;
@@ -565,7 +591,7 @@ function laudoSave(el){const k=el.id.slice(2);if(PROF.includes(k))prof[k]=el.val
  save()}
 function laudoFill(){const p=state.lp;if(!p)return;const l=data.filter(a=>a.p==p&&a.st=='alta').sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
  const set=(k,v)=>{const el=$('#L_'+k);if(el&&v!==undefined&&v!==''){el.value=v;laudoSave(el)}};
- set('nome',p);
+ set('nome',p);set('nasc',nascOf(p));
  if(l.length){const av=l.find(a=>a.t=='Avaliação')||l[0],wk=Math.max(1,Math.round((parse(l[l.length-1].d)-parse(l[0].d))/6048e5)+1),fq=Math.max(1,Math.round(l.length/wk));
   set('dav',av.d);set('ini',l[0].d);set('fim',l[l.length-1].d);set('devo',l[l.length-1].d);set('tot',String(l.length));set('freq',fq+'x por semana');
   const dor=l.filter(a=>a.dor!==''&&a.dor!=null);if(dor.length){set('eva0',dor[0].dor);set('eva1',dor[dor.length-1].dor)}
@@ -645,7 +671,7 @@ function openForm(a,m){a=a||{};fromEspera=null;m=m||(a.kind=='c'?'cp':'at');
  $('#pacs').innerHTML=[...new Set(data.map(x=>x.p))].sort().map(p=>`<option value="${esc(p)}">`).join('');
  $('#fp').value=v.p||'';$('#fd').value=a.d||ymd(state.ref);$('#fh').value=a.h||'09:00';
  $('#ft').value=v.t||'Ortopedia';$('#fst').value=v.st||'ag';$('#fo').value=v.o||'';$('#fnf').checked=!!v.nf;
- $('#ftel').value=v.tel||'';$('#fv').value=v.v??PRECO[$('#ft').value];$('#fpg').value=v.pg||'pend';
+ $('#ftel').value=v.tel||'';$('#fnasc').value=v.nasc||nascOf(v.p)||'';$('#fv').value=v.v??PRECO[$('#ft').value];$('#fpg').value=v.pg||'pend';
  setCC(c.c||'');$('#cn').value=c.n||'';$('#cd').value=c.d||a.d||ymd(state.ref);$('#ch').value=c.h||a.h||'09:00';
  $('#cfim').value=c.f||toT(Math.min(toMin($('#ch').value)+60,23*60+45));$('#co').value=c.o||'';
  $('#ftabs').hidden=false;setTab(m);dlg.classList.add('open');setTimeout(()=>(m=='at'?$('#fp'):$('#cn')).focus(),30)}
@@ -662,15 +688,16 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
   if(editingC)Object.assign(editingC,c);else{comp.push({id:Math.max(0,...comp.map(x=>x.id))+1,...c});if(editing)data=data.filter(x=>x!==editing)}
   save();close();render();return}
  const v={p:$('#fp').value.trim(),d:$('#fd').value,h:$('#fh').value,t:$('#ft').value,st:$('#fst').value,o:$('#fo').value,
-  tel:$('#ftel').value.trim(),v:+$('#fv').value||0,pg:$('#fpg').value,nf:$('#fnf').checked};
+  tel:$('#ftel').value.trim(),nasc:$('#fnasc').value,v:+$('#fv').value||0,pg:$('#fpg').value,nf:$('#fnf').checked};
  if(v.tel)data.forEach(a=>{if(a.p==v.p&&!a.tel)a.tel=v.tel});
+ if(v.nasc)data.forEach(a=>{if(a.p==v.p)a.nasc=v.nasc});
  if(fromEspera){espera=espera.filter(x=>x.id!=fromEspera);fromEspera=null}
  if(editingC&&!editing){comp=comp.filter(x=>x!==editingC);editingC=null}
  if(editing)Object.assign(editing,v);else data.push({id:Math.max(0,...data.map(x=>x.id))+1,du:45,s:'Studio Principal',dor:'',...v});
  save();close();render()});
 $('#fpg').innerHTML=Object.entries(PAG).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 $('#ft').addEventListener('change',()=>{$('#fv').value=PRECO[$('#ft').value]});
-$('#fp').addEventListener('change',()=>{const o=data.find(a=>a.p==$('#fp').value.trim()&&a.tel);if(o&&!$('#ftel').value)$('#ftel').value=o.tel});
+$('#fp').addEventListener('change',()=>{const p=$('#fp').value.trim(),o=data.find(a=>a.p==p&&a.tel);if(o&&!$('#ftel').value)$('#ftel').value=o.tel;if(!$('#fnasc').value)$('#fnasc').value=nascOf(p)||''});
 $('#fcan').onclick=close;
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.pay&&t.value){const a=data.find(x=>x.id==t.dataset.pay);a.pg=t.value;save();render()}
