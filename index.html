@@ -298,7 +298,7 @@ a.btn{text-decoration:none}
   <label class="w">Paciente<input id="fp" list="pacs" required autocomplete="off"></label>
   <datalist id="pacs"></datalist>
   <label>Data<input type="date" id="fd" required></label>
-  <label>Horário<input type="time" id="fh" step="900" min="07:00" max="20:30" required></label>
+  <label>Horário<input type="time" id="fh" step="300" required></label>
   <label>Procedimento<select id="ft"></select></label>
   <label>Status<select id="fst"></select></label>
   <label>Telefone (WhatsApp)<input id="ftel" inputmode="tel" placeholder="(35) 99999-9999"></label>
@@ -311,8 +311,8 @@ a.btn{text-decoration:none}
   <div class="w"><span class="lbl">Compromisso</span><div class="chips" id="cc" role="radiogroup" aria-label="Tipo de compromisso"></div><small class="err" id="ccerr" hidden>Marque uma das opções.</small></div>
   <label class="w">Descrição (opcional)<input id="cn" placeholder="Ex.: reunião de pais"></label>
   <label class="w">Data<input type="date" id="cd"></label>
-  <label>Início<input type="time" id="ch" step="900" min="07:00" max="20:30"></label>
-  <label>Fim<input type="time" id="cfim" step="900" min="07:15" max="21:00"></label>
+  <label>Início<input type="time" id="ch" step="300"></label>
+  <label>Fim<input type="time" id="cfim" step="300"></label>
   <label class="w">Observações<textarea id="co" rows="2"></textarea></label>
  </div>
  <div class="acts"><button type="button" class="btn dan" id="fdel">Excluir</button><span class="sp"></span><button type="button" class="btn" id="fcan">Cancelar</button><button class="btn pri">Salvar</button></div>
@@ -338,7 +338,7 @@ const KV=CTX.kv,ADMIN=CTX.admin;
 document.getElementById('navcfg').hidden=!ADMIN;document.getElementById('me').textContent=CTX.email;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const H0=7,H1=21,PX=76;
+let H0=7,H1=21;const PX=76;
 const TIPOS=[['Avaliação','#2f7de1'],['Ortopedia','#18a974'],['Geriatria','#8b5cf6'],['Hipopressivo','#f08c1a']];
 const OLD={Pilates:'Hipopressivo',RPG:'Ortopedia',Esportiva:'Ortopedia',Drenagem:'Ortopedia','Neurológica':'Geriatria','Respiratória':'Geriatria'};
 const COR=Object.fromEntries(TIPOS);
@@ -444,6 +444,7 @@ function lanes(list){const s=[...list].sort((a,b)=>toMin(a.h)-toMin(b.h));let cl
 function week(){
  let days=state.view=='dia'?[state.ref]:[0,1,2,3,4,5,6].map(i=>add(mon(state.ref),i));
  if(state.view=='semana')days=days.filter(d=>d.getDay()%6||data.some(a=>a.d==ymd(d))||comp.some(c=>c.d==ymd(d)));
+ {let mn=7*60,mx=21*60;days.forEach(d=>{const k=ymd(d);[...data.filter(a=>a.d==k),...comps(k)].forEach(a=>{const s0=toMin(a.h);if(s0<mn)mn=s0;if(s0+ +(a.du||45)>mx)mx=s0+ +(a.du||45)})});H0=Math.max(0,Math.floor(mn/60));H1=Math.min(24,Math.ceil(mx/60))}
  const today=ymd(new Date()),h=(H1-H0)*PX;
  let html=`<div class="grid" style="--h:${PX}px;--n:${days.length};grid-template-columns:52px repeat(${days.length},minmax(0,1fr))"><div class="ch tcol"></div>`;
  days.forEach(d=>{const k=ymd(d);
@@ -733,7 +734,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const nfb=t.closest('[data-nfok]');if(nfb){data.find(x=>x.id==nfb.dataset.nfok).nfok=true;save();render();return}
  const md=t.closest('[data-day]');if(md){state.ref=parse(md.dataset.day);state.view='dia';render();return}
  const col=t.closest('.col');if(col){const r=col.getBoundingClientRect();let m=H0*60+Math.floor((e.clientY-r.top)/PX*4)*15;
-  openForm({d:col.dataset.d,h:toT(Math.min(m,H1*60-30))})}
+  openForm({d:col.dataset.d,h:toT(Math.min(m,23*60+55))})}
  if($('#side').classList.contains('open')&&!t.closest('aside'))$('#side').classList.remove('open')});
 document.addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('P_')){prof[t.id.slice(2)]=t.value;save();return}if(t.closest&&t.closest('.doc')&&t.id.startsWith('L_')){laudoSave(t);if(t.tagName=='TEXTAREA')grow()}});
 window.addEventListener('beforeprint',grow);
