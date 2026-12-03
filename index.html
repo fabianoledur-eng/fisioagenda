@@ -79,7 +79,8 @@ h1{font-size:14px;line-height:1.3;margin:0 auto 0 0;font-weight:600;color:var(--
 .ev em{font-style:normal;font-weight:500;opacity:.92;font-size:11px;white-space:nowrap}.ev span{opacity:.92;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev.st-esp{background-image:repeating-linear-gradient(135deg,#fff3 0 6px,transparent 6px 12px)}
 .ev.st-alta b:before{content:"✓ ";font-weight:800}
-.ev.st-can,.ev.st-des{opacity:.5;text-decoration:line-through;filter:saturate(.35)}
+.ev.st-can{opacity:.5;text-decoration:line-through;filter:saturate(.35)}
+.ev.st-des{background-color:#c81e1e!important;background-image:none!important;text-decoration:line-through;opacity:1;filter:none}
 .ev .niv{font-style:normal;margin-right:3px}
 .ev.dim{opacity:.2}
 .ev:hover{filter:brightness(1.07);z-index:3}
@@ -91,7 +92,7 @@ h1{font-size:14px;line-height:1.3;margin:0 auto 0 0;font-weight:600;color:var(--
 .mc.out{opacity:.4}.mc .d{font-weight:700;margin-bottom:4px}.mc.today .d{color:var(--acct)}
 .mc .p{border-radius:5px;color:#fff;padding:1px 6px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
-.legend .lg-des{text-decoration:line-through}.legend .lg-des:before{background:#9aa5a2!important}
+.legend .lg-des{text-decoration:line-through}.legend .lg-des:before{background:#c81e1e!important}
 .legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
 .dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .dlg.open{display:flex}
@@ -459,7 +460,7 @@ function agenda(){
  <div class="bar"><button type="button" class="btn" id="prev" aria-label="Anterior">‹</button><button type="button" class="btn pri" id="hoje">Hoje</button><button type="button" class="btn" id="next" aria-label="Próximo">›</button><span class="rng">${rng}</span>
  <div class="seg">${[['mes','Mês'],['semana','Semana'],['dia','Dia']].map(([k,l])=>`<button type="button" data-v="${k}" class="${state.view==k?'on':''}">${l}</button>`).join('')}</div></div>
  <div class="cal" id="cal">${state.view=='mes'?month():week()}</div>
- <div class="legend">${TIPOS.map(([t,c])=>`<span style="--c:${c}">${t}</span>`).join('')}<span class="lg-des">Desmarcado (riscado)</span></div>
+ <div class="legend">${TIPOS.map(([t,c])=>`<span style="--c:${c}">${t}</span>`).join('')}<span class="lg-des">Desmarcado</span></div>
  <p class="note">Clique num horário vazio para agendar um atendimento ou um compromisso. Tudo é salvo automaticamente na nuvem e aparece igual no notebook e no celular.</p>`}
 
 function lanes(list){const s=[...list].sort((a,b)=>toMin(a.h)-toMin(b.h));let cl=[],end=0,lanesEnd=[];
@@ -488,7 +489,7 @@ function week(){
 function month(){const[a]=range(),s=mon(a),today=ymd(new Date());let h=`<div class="month">${['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="dh">${d}</div>`).join('')}`;
  for(let i=0;i<42;i++){const d=add(s,i),k=ymd(d);if(i==35&&d.getMonth()!=a.getMonth())break;
   const ev=[...data.filter(x=>x.d==k),...comps(k)].filter(match).sort((x,y)=>toMin(x.h)-toMin(y.h));
-  h+=`<div class="mc${d.getMonth()!=a.getMonth()?' out':''}${k==today?' today':''}" data-day="${k}"><div class="d">${d.getDate()}</div>${ev.slice(0,3).map(x=>`<div class="p" style="background:${x.kind=='c'?CCOR[x.c]:COR[x.t]}">${esc(x.h)} ${esc(x.kind=='c'?(x.n||x.c):x.p.split(' ')[0])}</div>`).join('')}${ev.length>3?`<div class="note">+${ev.length-3} mais</div>`:''}</div>`}
+  h+=`<div class="mc${d.getMonth()!=a.getMonth()?' out':''}${k==today?' today':''}" data-day="${k}"><div class="d">${d.getDate()}</div>${ev.slice(0,3).map(x=>`<div class="p" style="background:${x.kind=='c'?CCOR[x.c]:x.st=='des'?'#c81e1e':COR[x.t]}${x.st=='des'?';text-decoration:line-through':''}">${esc(x.h)} ${esc(x.kind=='c'?(x.n||x.c):x.p.split(' ')[0])}</div>`).join('')}${ev.length>3?`<div class="note">+${ev.length-3} mais</div>`:''}</div>`}
  return h+'</div>'}
 
 function pacientes(){const m={};data.forEach(a=>{(m[a.p]??={n:0,last:'',next:''});const r=m[a.p];r.n++;const t=ymd(new Date());if(a.d<=t&&a.d>r.last)r.last=a.d;if(a.d>t&&(!r.next||a.d<r.next))r.next=a.d});
