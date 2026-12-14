@@ -465,7 +465,7 @@ const mon=d=>add(d,-((d.getDay()+6)%7));
 const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 
-let data,desp,state={page:'agenda',view:'semana',ref:new Date(),q:'',fm:new Date(new Date().getFullYear(),new Date().getMonth(),1),md:ymd(add(new Date(),1)),rp:'',lp:''};
+let data,desp,state={page:'agenda',view:'semana',ref:new Date(),q:'',fm:new Date(new Date().getFullYear(),new Date().getMonth(),1),md:ymd(add(new Date(),1)),mtab:'lemb',mp:'',mtxt:'',rp:'',lp:''};
 const NOMES=['Ana Silva','Bruno Costa','Carla Oliveira','Diego Souza','Elaine Lima','Fábio Pereira','Gabriela Almeida','Henrique Ferreira','Isabela Rocha','João Martins','Larissa Gomes','Marcos Ribeiro'];
 const telOf=p=>{const i=NOMES.indexOf(p);return i<0?'':'(35) 9'+(8105+i*137)+'-'+(4100+i*37)};
 function hist(){
@@ -545,7 +545,9 @@ function materialize(fid,d,patch){
  data.push(obj);return obj;
 }
 
-const ICON={dash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',pac:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',fin:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',msg:'<path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-5.6A8 8 0 1 1 21 12z"/>',res:'<path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/>',laudo:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'};
+const WA_ICO='<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
+const TEL_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7A2 2 0 0 1 22 16.9z"/></svg>';
+const ICON={dash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',pac:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',fin:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',msg:'<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/>',res:'<path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/>',laudo:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'};
 const EXTRA={cfg:'Configurações',ajuda:'Suporte'};
 const PAGES=[['dash','Dashboard'],['pac','Pacientes'],['agenda','Agenda'],['fin','Financeiro'],['msg','Mensagens'],['res','Resultados'],['laudo','Laudo fisioterapêutico']];
 function nav(){const n=espera.length;document.querySelectorAll('#nav2 [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p==state.page));
@@ -666,12 +668,36 @@ function fin(){const M=state.fm,mk=ymd(M).slice(0,7),inM=data.filter(a=>a.d.star
  <form id="dform" class="addrow"><input id="dn" placeholder="Nova despesa (ex.: contador)" required><input id="dv" type="number" step="0.01" min="0" placeholder="R$" required><button class="btn pri">Adicionar</button></form></div>`}
 function msgText(a){const first=a.p.split(' ')[0],tom=a.d==ymd(add(new Date(),1)),hoje=a.d==ymd(new Date());
  return `Olá, ${first}! Passando para lembrar da sua sessão de ${a.t} ${hoje?'hoje':tom?'amanhã':'no dia '+dbr(a.d)}, às ${a.h}. Pode confirmar respondendo SIM? Obrigado!`}
-function msg(){const l=evDia(state.md).filter(a=>ativo(a)&&match(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
- return `<div class="head"><h1>Mensagens</h1><label class="btn">Dia <input type="date" id="md" value="${state.md}" style="border:0;background:none"></label></div>
+function msg(){
+ const pats=[...new Set([...data.map(a=>a.p),...fixos.map(f=>f.p),...espera.map(w=>w.p)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ if(state.mp&&!pats.includes(state.mp))state.mp='';
+ if(!state.mp&&pats.length)state.mp=pats[0];
+ const telSel=state.mp?(telOfP(state.mp)||(espera.find(w=>w.p==state.mp&&w.tel)?.tel||'')):'';
+ const digSel=telSel.replace(/\D/g,'');
+ const waUrl=digSel?`https://wa.me/${digSel.length<=11?'55'+digSel:digSel}?text=${encodeURIComponent(state.mtxt||'')}`:'';
+ const tabs=`<div class="tabs" style="margin:0"><button type="button" data-mtab="lemb" class="${state.mtab!='dir'?'on':''}">Lembretes do dia</button><button type="button" data-mtab="dir" class="${state.mtab=='dir'?'on':''}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px">${WA_ICO} Enviar mensagem</button></div>`;
+ if(state.mtab=='dir'){
+  return `<div class="head"><h1 style="display:inline-flex;align-items:center;gap:6px;color:#128c4a">${WA_ICO} <span style="color:var(--mut)">Mensagens</span></h1></div>
+  ${tabs}
+  <div class="panel msg">
+   <div class="f" style="margin-bottom:12px">
+    <label class="w">Escolha o paciente
+     <select id="mp">${pats.length?pats.map(p=>{const t=telOfP(p)||(espera.find(w=>w.p==p&&w.tel)?.tel||'');return `<option value="${esc(p)}"${p==state.mp?' selected':''}>${esc(p)}${t?' · '+esc(t):' (sem telefone)'}</option>`}).join(''):'<option value="">Nenhum paciente cadastrado</option>'}</select>
+    </label>
+    <label class="w">Mensagem
+     <textarea id="mtxt" rows="4" placeholder="Digite a mensagem para o paciente...">${esc(state.mtxt||'')}</textarea>
+    </label>
+   </div>
+   ${digSel?`<div class="acts" style="margin-top:8px;flex-wrap:wrap"><a class="btn wa" id="mwa" target="_blank" rel="noopener" href="${waUrl}">${WA_ICO} Enviar no WhatsApp</a><a class="btn" id="mlig" href="tel:${digSel}" style="min-height:46px;font-size:15px;padding:10px 18px">${TEL_ICO} Ligar</a></div>`:`<p class="note" style="margin:4px 0 0">Este paciente ainda não tem telefone cadastrado. Cadastre o telefone na aba <b>Pacientes</b> para enviar WhatsApp ou ligar.</p>`}
+  </div>`;
+ }
+ const l=evDia(state.md).filter(a=>ativo(a)&&match(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
+ return `<div class="head"><h1 style="display:inline-flex;align-items:center;gap:6px;color:#128c4a">${WA_ICO} <span style="color:var(--mut)">Mensagens</span></h1><label class="btn">Dia <input type="date" id="md" value="${state.md}" style="border:0;background:none"></label></div>
+ ${tabs}
  <p class="note" style="margin:0">Lembretes prontos para enviar pelo WhatsApp a cada paciente do dia escolhido. O botão abre o WhatsApp com o texto já escrito; você só aperta enviar.</p>
  <div class="list">${l.map(a=>{const t=msgText(a),n=(a.tel||'').replace(/\D/g,'');return `<div class="panel msg"><div class="mh"><span class="dot" style="background:${COR[a.t]}"></span><div><b>${esc(a.h)} · ${esc(a.p)}</b><small>${esc(a.tel)||'sem telefone'} · ${ST[a.st]}</small></div></div>
  <textarea id="mt${a.id}" rows="3" aria-label="Mensagem para ${esc(a.p)}">${esc(t)}</textarea>
- <div class="acts" style="margin-top:8px;flex-wrap:wrap">${n?`<a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/55${n}?text=${encodeURIComponent(t)}" data-wa="${a.id}">Abrir no WhatsApp</a>`:''}<button type="button" class="btn" data-copy="${a.id}">Copiar texto</button>${a.st!='cf'&&a.st!='alta'?`<button type="button" class="btn" data-cf="${a.id}">Marcar confirmado</button>`:''}</div></div>`}).join('')||'<div class="panel empty">Nenhum atendimento neste dia.</div>'}</div>`}
+ <div class="acts" style="margin-top:8px;flex-wrap:wrap">${n?`<a class="btn wa" target="_blank" rel="noopener" style="min-height:38px;font-size:13px;padding:8px 14px" href="https://wa.me/${n.length<=11?'55'+n:n}?text=${encodeURIComponent(t)}" data-wa="${a.id}">${WA_ICO} WhatsApp</a><a class="btn" href="tel:${n}">${TEL_ICO} Ligar</a>`:''}<button type="button" class="btn" data-copy="${a.id}">Copiar texto</button>${a.st!='cf'&&a.st!='alta'?`<button type="button" class="btn" data-cf="${a.id}">Marcar confirmado</button>`:''}</div></div>`}).join('')||'<div class="panel empty">Nenhum atendimento neste dia.</div>'}</div>`}
 function res(){const pats=[...new Set(data.map(a=>a.p))].sort();if(!pats.includes(state.rp))state.rp=pats[0]||'';
  const info=p=>{const l=data.filter(a=>a.p==p&&a.d<=ymd(new Date())).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
   const c=l.filter(a=>a.st=='alta'),f=l.filter(a=>a.st=='can'||a.st=='des').length,d=c.filter(a=>a.dor!==''&&a.dor!=null).map(a=>({d:a.d,v:+a.dor}));
@@ -906,7 +932,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id=='lpat'){state.lp=t.value;render()}
  if(t.id=='bkfile'&&t.files[0])restore(t.files[0]);
  if(t.dataset.preco!==undefined&&t.value!==''){PRECO[t.dataset.preco]=Math.max(0,+t.value||0);save()}
- if(t.id=='md'&&t.value){state.md=t.value;render()}});
+ if(t.id=='md'&&t.value){state.md=t.value;render()}
+ if(t.id=='mp'){state.mp=t.value;render()}});
 document.addEventListener('submit',e=>{if(e.target.id!='aform')return;e.preventDefault();
  const em=$('#aemail').value.trim().toLowerCase(),nm=$('#anome').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#amsg').textContent='Digite um e-mail válido.';return}
  $('#amsg').textContent='Liberando…';CTX.liberarAcesso(em,nm).then(r=>{$('#amsg').textContent=r.erro?(r.duplicado?'Este e-mail já está liberado. Use “Novo código” na lista.':'Não foi possível liberar.'):'Acesso liberado para '+em+'.';if(!r.erro){$('#aform').reset();mostrarCodigo(em,nm,r.codigo,false)}carregarAcessos()})});
@@ -1011,6 +1038,8 @@ document.addEventListener('click',e=>{const t=e.target;
  const fm=t.closest('[data-fmv]');if(fm){const M=state.fm;state.fm=new Date(M.getFullYear(),M.getMonth()+ +fm.dataset.fmv,1);render();return}
  const dd=t.closest('[data-dd]');if(dd){desp=desp.filter(d=>d.id!=dd.dataset.dd);save();render();return}
  const cp=t.closest('[data-copy]');if(cp)return copyText(cp.dataset.copy,cp);
+ const mt=t.closest('[data-mtab]');if(mt){state.mtab=mt.dataset.mtab;render();return}
+ const mwa=t.closest('#mwa');if(mwa){const ta=$('#mtxt');if(ta)mwa.href=mwa.href.split('?')[0]+'?text='+encodeURIComponent(ta.value);return}
  const wa=t.closest('[data-wa]');if(wa){const ta=$('#mt'+wa.dataset.wa);if(ta)wa.href=wa.href.split('?')[0]+'?text='+encodeURIComponent(ta.value);return}
  const cf=t.closest('[data-cf]');if(cf){const vid=parseVid(cf.dataset.cf);if(vid)materialize(vid.fid,vid.d,{st:'cf'});else{const x=data.find(x=>x.id==cf.dataset.cf);if(x)x.st='cf'}save();render();return}
  const rpt=t.closest('[data-rpt]');if(rpt){state.rp=rpt.dataset.rpt;render();window.scrollTo({top:0,behavior:'smooth'});return}
@@ -1025,7 +1054,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const col=t.closest('.col');if(col){const r=col.getBoundingClientRect();let m=H0*60+Math.floor((e.clientY-r.top)/PX*4)*15;
   openForm({d:col.dataset.d,h:toT(Math.min(m,23*60+55))})}
  if($('#side').classList.contains('open')&&!t.closest('aside'))$('#side').classList.remove('open')});
-document.addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('P_')){prof[t.id.slice(2)]=t.value;save();return}if(t.closest&&t.closest('.doc')&&t.id.startsWith('L_')){laudoSave(t);if(t.tagName=='TEXTAREA')grow()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='mtxt'){state.mtxt=t.value;const b=$('#mwa');if(b)b.href=b.href.split('?')[0]+'?text='+encodeURIComponent(t.value);return}if(t.id&&t.id.startsWith('P_')){prof[t.id.slice(2)]=t.value;save();return}if(t.closest&&t.closest('.doc')&&t.id.startsWith('L_')){laudoSave(t);if(t.tagName=='TEXTAREA')grow()}});
 window.addEventListener('beforeprint',grow);
 $('#q').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();render()});
 render();
