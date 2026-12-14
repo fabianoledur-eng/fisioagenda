@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FisioAgenda</title>
 <meta name="description" content="Agenda e gestão para fisioterapeutas">
-<meta name="theme-color" content="#0f3a33">
+<meta name="theme-color"a agende  content="#0f3a33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FisioAgenda">
@@ -949,9 +949,24 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){close();wclose()}});
 const pdlg=$('#pdlg');let pacAtual=null;
 const soDig=t=>String(t||'').replace(/\D/g,'');
 function waPac(){const d=soDig($('#ptel').value);$('#pwa').hidden=d.length<10;$('#pwa').href='https://wa.me/'+(d.length<=11?'55'+d:d)}
-function openPac(p){pacAtual=p;$('#pnome').value=p;$('#ptel').value=telOfP(p)||'';$('#pnasc').value=nascOf(p)||'';
- const n=data.filter(a=>a.p==p).length;$('#pinfo').textContent=n+(n==1?' atendimento':' atendimentos')+' na agenda. As mudanças valem para todos.';
- $('#perr').hidden=true;waPac();pdlg.classList.add('open');setTimeout(()=>$('#ptel').focus(),60)}
+function openPac(p){
+ const today=ymd(new Date());
+ const fx=fixos.find(f=>f.p==p&&f.ativo!==false);
+ if(fx){
+  for(let i=0;i<7;i++){
+   const k=ymd(add(new Date(),i));
+   if(fixoAtivoEm(fx,k)){
+    const ev=evDia(k).find(a=>a.fid==fx.id);
+    if(ev)return openForm(ev,'at');
+   }
+  }
+  return openForm({id:'f_'+fx.id+'_'+today,fid:fx.id,_v:true,p:fx.p,d:today,h:fx.h,du:fx.du||45,s:fx.s||'Studio Principal',t:fx.t,st:'ag',v:fx.v??PRECO[fx.t]??120,pg:fx.pg||'pend',nf:!!fx.nf,tel:fx.tel||telOfP(p),nasc:fx.nasc||nascOf(p),dor:'',o:fx.o||''},'at');
+ }
+ const list=data.filter(a=>a.p==p).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
+ const next=list.find(a=>a.d>=today)||list[list.length-1];
+ if(next)return openForm(next,'at');
+ openForm({p,tel:telOfP(p),nasc:nascOf(p)},'at');
+}
 const pclose=()=>{pdlg.classList.remove('open');pacAtual=null};
 $('#pcan').onclick=pclose;
 $('#ptel').addEventListener('input',waPac);
