@@ -465,7 +465,7 @@ const mon=d=>add(d,-((d.getDay()+6)%7));
 const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 
-let data,desp,state={page:'agenda',view:'semana',ref:new Date(),q:'',fm:new Date(new Date().getFullYear(),new Date().getMonth(),1),md:ymd(add(new Date(),1)),mtab:'lemb',mp:'',mtxt:'',rp:'',lp:''};
+let data,desp,state={page:'agenda',view:'semana',ref:new Date(),q:'',fm:new Date(new Date().getFullYear(),new Date().getMonth(),1),md:ymd(add(new Date(),1)),mtab:'dir',mp:'',mtxt:'',rp:'',lp:''};
 const NOMES=['Ana Silva','Bruno Costa','Carla Oliveira','Diego Souza','Elaine Lima','Fábio Pereira','Gabriela Almeida','Henrique Ferreira','Isabela Rocha','João Martins','Larissa Gomes','Marcos Ribeiro'];
 const telOf=p=>{const i=NOMES.indexOf(p);return i<0?'':'(35) 9'+(8105+i*137)+'-'+(4100+i*37)};
 function hist(){
