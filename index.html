@@ -465,7 +465,7 @@ const mon=d=>add(d,-((d.getDay()+6)%7));
 const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const toT=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 
-let data,desp,state={page:'agenda',view:'semana',ref:new Date(),q:'',fm:new Date(new Date().getFullYear(),new Date().getMonth(),1),md:ymd(add(new Date(),1)),mtab:'dir',mp:'',mtxt:'',rp:'',lp:''};
+let data,desp,state={page:'agenda',view:'semana',ref:new Date(),q:'',fm:new Date(new Date().getFullYear(),new Date().getMonth(),1),md:ymd(add(new Date(),1)),mtab:'dir',mp:'',mtxt:'',mlpac:'',rp:'',lp:''};
 const NOMES=['Ana Silva','Bruno Costa','Carla Oliveira','Diego Souza','Elaine Lima','Fábio Pereira','Gabriela Almeida','Henrique Ferreira','Isabela Rocha','João Martins','Larissa Gomes','Marcos Ribeiro'];
 const telOf=p=>{const i=NOMES.indexOf(p);return i<0?'':'(35) 9'+(8105+i*137)+'-'+(4100+i*37)};
 function hist(){
@@ -692,12 +692,24 @@ function msg(){
   </div>`;
  }
  const l=evDia(state.md).filter(a=>ativo(a)&&match(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
+ const diaPats=[...new Set(l.map(a=>a.p))];
+ const outrosPats=pats.filter(p=>!diaPats.includes(p));
+ if(state.mlpac&&!pats.includes(state.mlpac))state.mlpac='';
+ let lista=state.mlpac?l.filter(a=>a.p==state.mlpac):l;
+ if(state.mlpac&&!lista.length){
+  const fx=fixos.find(f=>f.p==state.mlpac&&f.ativo!==false);
+  const tel=telOfP(state.mlpac)||(espera.find(w=>w.p==state.mlpac&&w.tel)?.tel||'');
+  lista=[{id:'av_'+state.md,p:state.mlpac,d:state.md,h:fx?fx.h:'09:00',t:fx?fx.t:'Fisioterapia',st:'ag',tel,_av:1}];
+ }
+ const optDia=diaPats.map(p=>{const a=l.find(x=>x.p==p);return `<option value="${esc(p)}"${p==state.mlpac?' selected':''}>${esc(a.h)} · ${esc(p)}</option>`}).join('');
+ const optOut=outrosPats.map(p=>`<option value="${esc(p)}"${p==state.mlpac?' selected':''}>${esc(p)}</option>`).join('');
  return `<div class="head"><h1 style="display:inline-flex;align-items:center;gap:6px;color:#128c4a">${WA_ICO} <span style="color:var(--mut)">Mensagens</span></h1><label class="btn">Dia <input type="date" id="md" value="${state.md}" style="border:0;background:none"></label></div>
  ${tabs}
- <p class="note" style="margin:0">Lembretes prontos para enviar pelo WhatsApp a cada paciente do dia escolhido. O botão abre o WhatsApp com o texto já escrito; você só aperta enviar.</p>
- <div class="list">${l.map(a=>{const t=msgText(a),n=(a.tel||'').replace(/\D/g,'');return `<div class="panel msg"><div class="mh"><span class="dot" style="background:${COR[a.t]}"></span><div><b>${esc(a.h)} · ${esc(a.p)}</b><small>${esc(a.tel)||'sem telefone'} · ${ST[a.st]}</small></div></div>
+ <div class="panel" style="padding:12px 14px"><div class="f"><label class="w">Escolha o paciente<select id="mlpac"><option value=""${!state.mlpac?' selected':''}>Todos os pacientes do dia (${l.length})</option>${optDia?`<optgroup label="Agendados neste dia">${optDia}</optgroup>`:''}${optOut?`<optgroup label="Todos os pacientes">${optOut}</optgroup>`:''}</select></label></div></div>
+ <p class="note" style="margin:0">Lembretes prontos para enviar via WhatsApp. Escolha o dia e o paciente, edite o texto se quiser e clique em Enviar via WhatsApp.</p>
+ <div class="list">${lista.map(a=>{const t=msgText(a),n=(a.tel||'').replace(/\D/g,'');return `<div class="panel msg"><div class="mh"><span class="dot" style="background:${COR[a.t]||'#1d6b58'}"></span><div><b>${esc(a.h)} · ${esc(a.p)}</b><small>${esc(a.tel)||'sem telefone'}${a._av?'':' · '+ST[a.st]}</small></div></div>
  <textarea id="mt${a.id}" rows="3" aria-label="Mensagem para ${esc(a.p)}">${esc(t)}</textarea>
- <div class="acts" style="margin-top:8px;flex-wrap:wrap">${n?`<a class="btn wa" target="_blank" rel="noopener" style="min-height:38px;font-size:13px;padding:8px 14px" href="https://wa.me/${n.length<=11?'55'+n:n}?text=${encodeURIComponent(t)}" data-wa="${a.id}">${WA_ICO} WhatsApp</a><a class="btn" href="tel:${n}">${TEL_ICO} Ligar</a>`:''}<button type="button" class="btn" data-copy="${a.id}">Copiar texto</button>${a.st!='cf'&&a.st!='alta'?`<button type="button" class="btn" data-cf="${a.id}">Marcar confirmado</button>`:''}</div></div>`}).join('')||'<div class="panel empty">Nenhum atendimento neste dia.</div>'}</div>`}
+ <div class="acts" style="margin-top:8px;flex-wrap:wrap">${n?`<a class="btn wa" target="_blank" rel="noopener" style="min-height:42px;font-size:14px;padding:8px 16px" href="https://wa.me/${n.length<=11?'55'+n:n}?text=${encodeURIComponent(t)}" data-wa="${a.id}">${WA_ICO} Enviar via WhatsApp</a><a class="btn" href="tel:${n}" style="min-height:42px">${TEL_ICO} Ligar</a>`:'<small class="note">Cadastre o telefone em Pacientes para enviar via WhatsApp.</small>'}<button type="button" class="btn" data-copy="${a.id}">Copiar texto</button>${!a._av&&a.st!='cf'&&a.st!='alta'?`<button type="button" class="btn" data-cf="${a.id}">Marcar confirmado</button>`:''}</div></div>`}).join('')||'<div class="panel empty">Nenhum atendimento neste dia. Escolha um paciente acima para montar um lembrete.</div>'}</div>`}
 function res(){const pats=[...new Set(data.map(a=>a.p))].sort();if(!pats.includes(state.rp))state.rp=pats[0]||'';
  const info=p=>{const l=data.filter(a=>a.p==p&&a.d<=ymd(new Date())).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
   const c=l.filter(a=>a.st=='alta'),f=l.filter(a=>a.st=='can'||a.st=='des').length,d=c.filter(a=>a.dor!==''&&a.dor!=null).map(a=>({d:a.d,v:+a.dor}));
@@ -932,7 +944,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id=='lpat'){state.lp=t.value;render()}
  if(t.id=='bkfile'&&t.files[0])restore(t.files[0]);
  if(t.dataset.preco!==undefined&&t.value!==''){PRECO[t.dataset.preco]=Math.max(0,+t.value||0);save()}
- if(t.id=='md'&&t.value){state.md=t.value;render()}
+ if(t.id=='md'&&t.value){state.md=t.value;state.mlpac='';render()}
+ if(t.id=='mlpac'){state.mlpac=t.value;render()}
  if(t.id=='mp'){state.mp=t.value;render()}});
 document.addEventListener('submit',e=>{if(e.target.id!='aform')return;e.preventDefault();
  const em=$('#aemail').value.trim().toLowerCase(),nm=$('#anome').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#amsg').textContent='Digite um e-mail válido.';return}
