@@ -590,8 +590,7 @@ function agenda(){
  return `${avisoNiver()}<div class="head"><h1 style="margin:0">Agenda</h1>
  <button type="button" class="pill" id="bniv" style="margin-right:auto">🎂 Aniversariantes do mês (${nivMes.length})</button>
  <button type="button" class="pill" id="bw">● ${espera.length} em espera</button>
- <button type="button" class="btn" id="bw2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lista de espera</button>
- <button type="button" class="btn pri" id="bnew">+ Novo</button></div>
+ <button type="button" class="btn" id="bw2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lista de espera</button></div>
  <div class="stats">
  <div class="stat"><i>▦</i><div><small>Hoje</small><b>${evDia(today).filter(ativo).length}</b></div></div>
  <div class="stat"><i>✓</i><div><small>Em alta</small><b>${wkEv.filter(x=>x.st=='alta').length}</b></div></div>
