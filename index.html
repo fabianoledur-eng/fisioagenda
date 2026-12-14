@@ -417,6 +417,13 @@ tr.clk td{cursor:pointer}
  <div class="acts"><a class="btn wa" id="pwa" target="_blank" rel="noopener" style="min-height:38px;font-size:13px;padding:8px 12px">WhatsApp</a><span class="sp"></span><button type="button" class="btn" id="pcan">Cancelar</button><button class="btn pri">Salvar</button></div>
 </form></div>
 
+<div class="dlg" id="ndlg" role="dialog" aria-modal="true" aria-labelledby="ntit"><div class="box wide">
+ <h2 id="ntit">🎂 Aniversariantes do mês</h2>
+ <p class="note" id="nsub" style="margin:-6px 0 12px"></p>
+ <div class="list" id="nlist"></div>
+ <div class="acts" style="justify-content:flex-end"><button type="button" class="btn" id="nclose">Fechar</button></div>
+</div></div>
+
 <div class="dlg" id="wdlg" role="dialog" aria-modal="true" aria-labelledby="wtit"><div class="box wide">
  <h2 id="wtit">Lista de espera</h2>
  <p class="note" style="margin:-6px 0 12px">Pacientes aguardando uma vaga. Clique em "Agendar" para marcar o horário; ao salvar, o paciente sai da lista.</p>
@@ -557,10 +564,14 @@ const comps=k=>comp.filter(c=>c.d==k).map(c=>({...c,kind:'c',du:Math.max(15,toMi
 function nascOf(p){if(!p)return '';let n='';data.forEach(a=>{if(a.p==p&&a.nasc)n=a.nasc});if(!n)fixos.forEach(f=>{if(f.p==p&&f.nasc)n=f.nasc});return n}
 function telOfP(p){const o=data.find(a=>a.p==p&&a.tel)||fixos.find(f=>f.p==p&&f.tel);return o?o.tel:''}
 function aniversarios(dias){const hoje=new Date();hoje.setHours(0,0,0,0);const vistos={},out=[];
- data.forEach(a=>{if(!a.nasc||vistos[a.p])return;vistos[a.p]=1;const n=parse(a.nasc);if(isNaN(n))return;
+ [...data,...fixos].forEach(a=>{if(!a.nasc||vistos[a.p])return;vistos[a.p]=1;const n=parse(a.nasc);if(isNaN(n))return;
   let prox=new Date(hoje.getFullYear(),n.getMonth(),n.getDate());if(prox<hoje)prox=new Date(hoje.getFullYear()+1,n.getMonth(),n.getDate());
   const falta=Math.round((prox-hoje)/864e5);if(falta<=dias)out.push({p:a.p,nasc:a.nasc,falta,idade:prox.getFullYear()-n.getFullYear(),data:prox})});
  return out.sort((x,y)=>x.falta-y.falta||x.p.localeCompare(y.p))}
+function aniversariantesMes(){const hoje=new Date(),mes=hoje.getMonth(),ano=hoje.getFullYear(),diaHj=hoje.getDate();const vistos={},out=[];
+ [...data,...fixos].forEach(a=>{if(!a.nasc||vistos[a.p])return;vistos[a.p]=1;const n=parse(a.nasc);if(isNaN(n)||n.getMonth()!=mes)return;
+  out.push({p:a.p,nasc:a.nasc,dia:n.getDate(),idade:ano-n.getFullYear(),hoje:n.getDate()==diaHj})});
+ return out.sort((x,y)=>x.dia-y.dia||x.p.localeCompare(y.p))}
 const ehNiver=(p,k)=>{const n=nascOf(p);return !!n&&n.slice(5)==k.slice(5)};
 function msgParabens(p){const nome=p.split(' ')[0],ass=(prof&&prof.pnome)?prof.pnome:'sua fisioterapeuta';
  return `Feliz aniversário, ${nome}! 🎉 Desejo muita saúde, alegria e um novo ano cheio de conquistas. Um abraço, ${ass}.`}
@@ -573,9 +584,11 @@ function painelNiver(){const l=aniversarios(30);
 function agenda(){
  const today=ymd(new Date()),w0=mon(new Date());
  const wkEv=[0,1,2,3,4,5,6].flatMap(i=>evDia(ymd(add(w0,i))));
+ const nivMes=aniversariantesMes();
  const[a,b]=range();
  const rng=state.view=='mes'?MESES[a.getMonth()]+' '+a.getFullYear():state.view=='dia'?DIAS[a.getDay()]+', '+fmt(a)+' '+a.getFullYear():fmt(a)+' — '+fmt(b)+' '+b.getFullYear();
- return `${avisoNiver()}<div class="head"><h1>Agenda</h1>
+ return `${avisoNiver()}<div class="head"><h1 style="margin:0">Agenda</h1>
+ <button type="button" class="pill" id="bniv" style="margin-right:auto">🎂 Aniversariantes do mês (${nivMes.length})</button>
  <button type="button" class="pill" id="bw">● ${espera.length} em espera</button>
  <button type="button" class="btn" id="bw2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lista de espera</button>
  <button type="button" class="btn pri" id="bnew">+ Novo</button></div>
@@ -628,7 +641,7 @@ function pacientes(){const m={};const t=ymd(new Date());
  <div class="panel"><p class="note" style="margin:0 0 10px">Toque no paciente para editar nome, telefone e aniversário.</p><table class="stack"><thead><tr><th>Paciente</th><th>Telefone</th><th>Horário fixo</th><th class="r">Sessões</th><th>Última</th><th>Próxima</th><th></th></tr></thead><tbody>${rows.map(([p,r])=>`<tr class="clk" data-pac="${esc(p)}"><td><b>${esc(p)}</b>${ehNiver(p,ymd(new Date()))?' 🎂':''}</td><td>${esc(telOfP(p))||'—'}</td><td>${r.fix.length?`<span class="tag">↻ ${esc(r.fix.join(' · '))}</span>`:'—'}</td><td class="r">${r.n}</td><td>${f(r.last)}</td><td>${f(r.next)}</td><td class="r"><button type="button" class="ped">Editar</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nenhum paciente encontrado.</td></tr>'}</tbody></table></div>`}
 function dash(){const t=ymd(new Date()),hj=evDia(t).filter(ativo).sort((a,b)=>toMin(a.h)-toMin(b.h));
  const por=TIPOS.map(([k,c])=>[k,c,data.filter(a=>a.t==k).length]),mx=Math.max(1,...por.map(x=>x[2]));
- return `${avisoNiver()}<div class="head"><h1>Dashboard</h1></div>${painelNiver()}<div class="two">
+ return `<div class="head"><h1>Dashboard</h1></div><div class="two">
  <div class="panel"><h3 style="margin:0 0 10px">Atendimentos de hoje</h3><div class="list">${hj.map(a=>`<div class="li"><span class="dot" style="background:${COR[a.t]}"></span><div><b>${esc(a.h)} · ${esc(a.p)}</b><small>${esc(a.t)}</small></div><small>${ST[a.st]}</small></div>`).join('')||'<div class="empty">Nenhum atendimento hoje.</div>'}</div></div>
  <div class="panel"><h3 style="margin:0 0 10px">Por procedimento</h3>${por.map(([k,c,n])=>`<div style="display:grid;grid-template-columns:100px minmax(0,1fr) 30px;gap:8px;align-items:center;margin:6px 0;font-size:13px"><span>${k}</span><div style="background:var(--line);border-radius:5px;height:10px"><div style="width:${n/mx*100}%;background:${c};height:100%;border-radius:5px"></div></div><b style="text-align:right">${n}</b></div>`).join('')}</div></div>`}
 const bars=rows=>{const mx=Math.max(1,...rows.map(r=>r[2]));return rows.map(([k,c,n])=>`<div class="hb"><span>${esc(k)}</span><div><i style="width:${n/mx*100}%;background:${c}"></i></div><b>${brl(n)}</b></div>`).join('')};
@@ -952,12 +965,24 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();const old=pacAtual;
  espera.forEach(w=>{if(w.p==old){w.p=nn;if(tel)w.tel=tel}});
  if(nn!=old){if(laudos[old]&&!laudos[nn])laudos[nn]=laudos[old];delete laudos[old];if(state.rp==old)state.rp=nn;if(state.lp==old)state.lp=nn}
  save();pclose();render()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape')pclose()});
+const ndlg=$('#ndlg');
+function openNiver(){
+ const hj=new Date(),mesNome=MESES[hj.getMonth()],l=aniversariantesMes();
+ $('#ntit').textContent='🎂 Aniversariantes de '+mesNome;
+ $('#nsub').textContent=l.length?l.length+' paciente(s) fazem aniversário em '+mesNome+'.':'Cadastre a data de nascimento em Pacientes ou ao agendar.';
+ $('#nlist').innerHTML=l.map(x=>{const tel=(telOfP(x.p)||'').replace(/\D/g,'');
+  return `<div class="li"><span class="bolo" aria-hidden="true">🎂</span><div><b>${esc(x.p)}${x.hoje?' <span class="tag">Hoje</span>':''}</b><small>Dia ${pad(x.dia)}/${pad(hj.getMonth()+1)} · faz ${x.idade} anos</small></div>${tel?`<a class="btn wa" target="_blank" rel="noopener" style="min-height:36px;font-size:13px;padding:6px 12px" href="https://wa.me/55${tel}?text=${encodeURIComponent(msgParabens(x.p))}">Parabéns</a>`:''}</div>`}).join('')||'<div class="empty">Nenhum aniversariante neste mês.</div>';
+ ndlg.classList.add('open')}
+const nclose=()=>ndlg.classList.remove('open');
+$('#nclose').onclick=nclose;
+ndlg.addEventListener('click',e=>{if(e.target==ndlg)nclose()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){pclose();nclose()}});
 document.addEventListener('click',e=>{const t=e.target;
  const pc=t.closest('[data-pac]');if(pc)return openPac(pc.dataset.pac);
  const p=t.closest('[data-p]');if(p){state.page=p.dataset.p;$('#side').classList.remove('open');render();return}
  if(t.closest('#mtog')){$('#side').classList.toggle('open');return}
  if(t.closest('#bnew'))return openForm();
+ if(t.closest('#bniv'))return openNiver();
  if(t.closest('#bw')||t.closest('#bw2'))return waitList();
  if(t.closest('#lprint')){grow();try{window.print()}catch(err){}return}
  if(t.closest('#lfill'))return laudoFill();
