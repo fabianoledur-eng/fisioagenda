@@ -237,7 +237,18 @@ aside{height:100dvh;padding-top:max(18px,env(safe-area-inset-top));padding-botto
 .auth{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
 .dlg{padding:max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .box{max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-.panel{overflow-x:auto}
+.cal{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.panel{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.box{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html:has(.dlg.open),body:has(.dlg.open){overflow:hidden}
+.f input[type="date"],.f input[type="time"]{max-width:100%;min-width:0;min-height:42px;-webkit-appearance:none;appearance:none}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dia{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 2px;font-size:12px;font-weight:700;color:var(--mut);text-align:center;min-height:36px}
+.dia.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.fbox{border:1px solid var(--line);background:var(--accl);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fbox-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fbox-top small{color:var(--acct);font-weight:700;font-size:12px}
+.fix-tag{font-size:10px;font-weight:800;opacity:.9;margin-right:3px}
 .ref{width:38px;height:38px;padding:0;justify-content:center;flex:none;position:relative}
 .ref svg{width:18px;height:18px}
 .ref.gira svg{animation:sp 1s linear infinite}
@@ -249,10 +260,16 @@ tr.clk td{cursor:pointer}
  .wrap{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 }
 @media(max-width:600px){
- .top{gap:8px}
- .top .crumb{font-size:20px}
- .search input,.sel,.msg textarea,.pg input,.pg textarea,.lbar input,.lbar select{font-size:16px}
+ .top{gap:6px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ .top .crumb{font-size:18px;flex:1;min-width:0}
+ .search{margin-left:0;flex:0 1 112px;min-width:0;padding:0 8px}
+ .search input{width:100%;min-width:0}
+ .search input,.sel,.msg textarea,.pg input,.pg textarea,.lbar input,.lbar select,.f input,.f select,.f textarea{font-size:16px}
  .wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ .bar .rng{flex-basis:100%;margin-left:0;font-size:14px}
+ .seg{width:100%;margin-left:0}
+ .seg button{flex:1;padding:7px 8px}
+ .li{flex-wrap:wrap}
  .panel{padding:12px}
  .box{padding:16px;border-radius:14px}
  .acts{flex-wrap:wrap}
@@ -356,6 +373,12 @@ tr.clk td{cursor:pointer}
   <label>Valor (R$)<input id="fv" type="number" min="0" step="0.01"></label>
   <label>Pagamento<select id="fpg"></select></label>
   <label class="w">Observações<textarea id="fo" rows="2"></textarea></label>
+  <div class="w fbox" id="fscope-box" hidden>
+   <div class="fbox-top"><small id="fscope-txt">↻ Horário fixo ativo</small><button type="button" class="btn dan" id="fend" style="min-height:32px;padding:4px 10px;font-size:12px">Encerrar tratamento</button></div>
+   <label>Aplicar alteração em<select id="fscope"><option value="all">Todas as semanas (horário fixo)</option><option value="one">Apenas esta data</option></select></label>
+  </div>
+  <label class="w chk" id="ffixo-wrap"><input type="checkbox" id="ffixo" checked> Horário fixo (todas as semanas até encerrar tratamento)</label>
+  <div class="w" id="fdias-wrap"><span class="lbl">Dias fixos da semana</span><div class="dias" id="fdias"></div></div>
   <label class="w chk"><input type="checkbox" id="fnf"> Emitir nota fiscal</label>
  </div>
  <div class="f" id="gcp" hidden>
@@ -452,7 +475,9 @@ else if(data.length&&!data.some(a=>'v' in a)){const today=ymd(new Date());
  if(!data.some(a=>a.d>=today))data.push(...weekSeed(1,5000))}
 data=data.filter(a=>a.st!='can');
 data.forEach(a=>{if(!PRECO[a.t])a.t=OLD[a.t]||'Ortopedia';if(a.st=='con')a.st='alta';if(!ST[a.st])a.st='ag'});
-let comp,laudos,prof,espera;
+let comp,laudos,prof,espera,fixos;
+try{fixos=JSON.parse(KV.getItem('fisioagenda_fixos')||'null')}catch(e){}
+const fmtDias=ds=>[1,2,3,4,5,6,0].filter(d=>(ds||[]).includes(d)).map(d=>DIAS[d]).join(', ');
 try{espera=JSON.parse(KV.getItem('fisioagenda_espera')||'null')}catch(e){}
 if(!Array.isArray(espera))espera=!ADMIN?[]:[{id:1,p:'Patrícia Mendes',tel:'(35) 98877-1203',t:'Ortopedia',pref:'Manhãs, terça ou quinta',desde:ymd(add(new Date(),-9))},{id:2,p:'Roberto Nunes',tel:'(35) 99712-4480',t:'Geriatria',pref:'Qualquer horário à tarde',desde:ymd(add(new Date(),-6))},{id:3,p:'Simone Araújo',tel:'(35) 98451-0937',t:'Hipopressivo',pref:'Depois das 17h',desde:ymd(add(new Date(),-4))},{id:4,p:'Tiago Barbosa',tel:'',t:'Avaliação',pref:'Sábado de manhã',desde:ymd(add(new Date(),-1))}];
 try{comp=JSON.parse(KV.getItem('fisioagenda_comp')||'null')}catch(e){}
@@ -465,7 +490,41 @@ try{desp=JSON.parse(KV.getItem('fisioagenda_desp')||'null')}catch(e){}
 if(!Array.isArray(desp)&&!ADMIN)desp=[];
 if(!Array.isArray(desp)){const m0=ymd(new Date()).slice(0,7),m1=ymd(new Date(new Date().getFullYear(),new Date().getMonth()-1,1)).slice(0,7);
  desp=[m1,m0].flatMap((m,j)=>[['Aluguel da clínica',1800],['Energia elétrica',260-j*20],['Internet e telefone',129.9],['Material (faixas, gel, eletrodos)',340+j*55]].map(([n,v],i)=>({id:j*10+i+1,m,n,v})))}
-const save=()=>{try{KV.setItem('fisioagenda',JSON.stringify(data));KV.setItem('fisioagenda_desp',JSON.stringify(desp));KV.setItem('fisioagenda_comp',JSON.stringify(comp));KV.setItem('fisioagenda_laudos',JSON.stringify(laudos));KV.setItem('fisioagenda_prof',JSON.stringify(prof));KV.setItem('fisioagenda_espera',JSON.stringify(espera));KV.setItem('fisioagenda_precos',JSON.stringify(PRECO))}catch(e){}};
+const save=()=>{try{KV.setItem('fisioagenda',JSON.stringify(data));KV.setItem('fisioagenda_fixos',JSON.stringify(fixos));KV.setItem('fisioagenda_desp',JSON.stringify(desp));KV.setItem('fisioagenda_comp',JSON.stringify(comp));KV.setItem('fisioagenda_laudos',JSON.stringify(laudos));KV.setItem('fisioagenda_prof',JSON.stringify(prof));KV.setItem('fisioagenda_espera',JSON.stringify(espera));KV.setItem('fisioagenda_precos',JSON.stringify(PRECO))}catch(e){}};
+if(!Array.isArray(fixos)){
+ fixos=[];
+ if(data.length){
+  const w0=ymd(mon(new Date())),w1=ymd(add(mon(new Date()),13));
+  let base=data.filter(a=>ativo(a)&&a.d>=w0&&a.d<=w1);
+  if(!base.length){const ult=data.filter(ativo).map(a=>a.d).sort().pop();if(ult){const ini=ymd(add(parse(ult),-13));base=data.filter(a=>ativo(a)&&a.d>=ini)}}
+  const grp=new Map();let fid=1;
+  base.forEach(a=>{const k=a.p+'|'+a.h+'|'+a.t,dw=parse(a.d).getDay();
+   if(!grp.has(k))grp.set(k,{id:fid++,p:a.p,days:[dw],h:a.h,du:a.du||45,s:a.s||'Studio Principal',t:a.t,tel:a.tel||'',nasc:a.nasc||'',v:a.v??PRECO[a.t]??120,pg:'pend',nf:!!a.nf,o:a.o||'',ini:null,fim:null,ativo:true});
+   else{const g=grp.get(k);if(!g.days.includes(dw))g.days.push(dw)}});
+  fixos=[...grp.values()];
+  data.forEach(a=>{const m=fixos.find(f=>f.p==a.p&&f.h==a.h&&f.t==a.t);if(m&&!a.fid)a.fid=m.id});
+  if(fixos.length)save();
+ }
+}
+const fixoAtivoEm=(f,k)=>{if(!f||!Array.isArray(f.days)||!f.days.length)return false;if(f.ini&&k<f.ini)return false;if(f.fim&&k>f.fim)return false;if(f.ativo===false&&!f.fim)return false;return f.days.includes(parse(k).getDay())};
+function evDia(k){
+ const real=data.filter(a=>a.d==k);
+ const virt=[];
+ fixos.forEach(f=>{
+  if(!fixoAtivoEm(f,k))return;
+  if(real.some(a=>a.fid==f.id||(a.p==f.p&&a.h==f.h)))return;
+  virt.push({id:'f_'+f.id+'_'+k,fid:f.id,_v:true,p:f.p,d:k,h:f.h,du:f.du||45,s:f.s||'Studio Principal',t:f.t,st:'ag',v:f.v??PRECO[f.t]??120,pg:f.pg||'pend',nf:!!f.nf,tel:f.tel||telOfP(f.p),nasc:f.nasc||nascOf(f.p),dor:'',o:f.o||''});
+ });
+ return [...real,...virt];
+}
+function parseVid(id){if(!String(id||'').startsWith('f_'))return null;const p=String(id).split('_');return p.length>=3?{fid:+p[1],d:p.slice(2).join('_')}:null}
+function materialize(fid,d,patch){
+ const ex=data.find(a=>a.fid==fid&&a.d==d);
+ if(ex){Object.assign(ex,patch);return ex}
+ const f=fixos.find(x=>x.id==fid);if(!f)return null;
+ const obj={id:Math.max(0,...data.map(x=>+x.id||0))+1,fid:f.id,p:f.p,d,h:f.h,du:f.du||45,s:f.s||'Studio Principal',t:f.t,st:'ag',v:f.v??PRECO[f.t]??120,pg:f.pg||'pend',nf:!!f.nf,tel:f.tel||telOfP(f.p),nasc:f.nasc||nascOf(f.p),dor:'',o:f.o||'',...patch};
+ data.push(obj);return obj;
+}
 
 const ICON={dash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',pac:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',fin:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',msg:'<path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-5.6A8 8 0 1 1 21 12z"/>',res:'<path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-9"/>',laudo:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'};
 const EXTRA={cfg:'Configurações',ajuda:'Suporte'};
@@ -483,8 +542,8 @@ const comps=k=>comp.filter(c=>c.d==k).map(c=>({...c,kind:'c',du:Math.max(15,toMi
 
 
 /* ---------- Aniversários ---------- */
-function nascOf(p){if(!p)return '';let n='';data.forEach(a=>{if(a.p==p&&a.nasc)n=a.nasc});return n}
-function telOfP(p){const o=data.find(a=>a.p==p&&a.tel);return o?o.tel:''}
+function nascOf(p){if(!p)return '';let n='';data.forEach(a=>{if(a.p==p&&a.nasc)n=a.nasc});if(!n)fixos.forEach(f=>{if(f.p==p&&f.nasc)n=f.nasc});return n}
+function telOfP(p){const o=data.find(a=>a.p==p&&a.tel)||fixos.find(f=>f.p==p&&f.tel);return o?o.tel:''}
 function aniversarios(dias){const hoje=new Date();hoje.setHours(0,0,0,0);const vistos={},out=[];
  data.forEach(a=>{if(!a.nasc||vistos[a.p])return;vistos[a.p]=1;const n=parse(a.nasc);if(isNaN(n))return;
   let prox=new Date(hoje.getFullYear(),n.getMonth(),n.getDate());if(prox<hoje)prox=new Date(hoje.getFullYear()+1,n.getMonth(),n.getDate());
@@ -500,8 +559,8 @@ function painelNiver(){const l=aniversarios(30);
  return `<div class="panel"><h3>Aniversários (próximos 30 dias)</h3><div class="list">${l.map(x=>`<div class="li"><span class="bolo" aria-hidden="true">🎂</span><div><b>${esc(x.p)}</b><small>${x.falta==0?'Hoje':x.falta==1?'Amanhã':dbr(ymd(x.data)).slice(0,5)+' · em '+x.falta+' dias'} · faz ${x.idade} anos</small></div></div>`).join('')||'<div class="empty">Nenhum aniversário nos próximos 30 dias. Cadastre a data de nascimento ao agendar.</div>'}</div></div>`}
 
 function agenda(){
- const today=ymd(new Date()),w0=mon(new Date()),w1=add(w0,6);
- const inW=a=>{const d=parse(a.d);return d>=w0&&d<=w1};
+ const today=ymd(new Date()),w0=mon(new Date());
+ const wkEv=[0,1,2,3,4,5,6].flatMap(i=>evDia(ymd(add(w0,i))));
  const[a,b]=range();
  const rng=state.view=='mes'?MESES[a.getMonth()]+' '+a.getFullYear():state.view=='dia'?DIAS[a.getDay()]+', '+fmt(a)+' '+a.getFullYear():fmt(a)+' — '+fmt(b)+' '+b.getFullYear();
  return `${avisoNiver()}<div class="head"><h1>Agenda</h1>
@@ -509,14 +568,14 @@ function agenda(){
  <button type="button" class="btn" id="bw2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lista de espera</button>
  <button type="button" class="btn pri" id="bnew">+ Novo</button></div>
  <div class="stats">
- <div class="stat"><i>▦</i><div><small>Hoje</small><b>${data.filter(x=>x.d==today&&ativo(x)).length}</b></div></div>
- <div class="stat"><i>✓</i><div><small>Em alta</small><b>${data.filter(x=>inW(x)&&x.st=='alta').length}</b></div></div>
- <div class="stat"><i>◷</i><div><small>Confirmados</small><b>${data.filter(x=>inW(x)&&x.st=='cf').length}</b></div></div></div>
+ <div class="stat"><i>▦</i><div><small>Hoje</small><b>${evDia(today).filter(ativo).length}</b></div></div>
+ <div class="stat"><i>✓</i><div><small>Em alta</small><b>${wkEv.filter(x=>x.st=='alta').length}</b></div></div>
+ <div class="stat"><i>◷</i><div><small>Confirmados</small><b>${wkEv.filter(x=>x.st=='cf').length}</b></div></div></div>
  <div class="bar"><button type="button" class="btn" id="prev" aria-label="Anterior">‹</button><button type="button" class="btn pri" id="hoje">Hoje</button><button type="button" class="btn" id="next" aria-label="Próximo">›</button><span class="rng">${rng}</span>
  <div class="seg">${[['mes','Mês'],['semana','Semana'],['dia','Dia']].map(([k,l])=>`<button type="button" data-v="${k}" class="${state.view==k?'on':''}">${l}</button>`).join('')}</div></div>
  <div class="cal" id="cal">${state.view=='mes'?month():week()}</div>
  <div class="legend">${TIPOS.map(([t,c])=>`<span style="--c:${c}">${t}</span>`).join('')}<span class="lg-des">Desmarcado</span></div>
- <p class="note">Clique num horário vazio para agendar um atendimento ou um compromisso. Tudo é salvo automaticamente na nuvem e aparece igual no notebook e no celular.</p>`}
+ <p class="note">Clique num horário vazio para agendar. Alunos fixos se repetem em todas as semanas até encerrar o tratamento. Tudo é salvo automaticamente na nuvem.</p>`}
 
 function lanes(list){const s=[...list].sort((a,b)=>toMin(a.h)-toMin(b.h));let cl=[],end=0,lanesEnd=[];
  const flush=()=>{cl.forEach(x=>x._n=lanesEnd.length);cl=[];lanesEnd=[]};
@@ -525,36 +584,39 @@ function lanes(list){const s=[...list].sort((a,b)=>toMin(a.h)-toMin(b.h));let cl
   x._l=l;cl.push(x);end=Math.max(end,en)});flush();return s}
 function week(){
  let days=state.view=='dia'?[state.ref]:[0,1,2,3,4,5,6].map(i=>add(mon(state.ref),i));
- if(state.view=='semana')days=days.filter(d=>d.getDay()%6||data.some(a=>a.d==ymd(d))||comp.some(c=>c.d==ymd(d)));
- {let mn=7*60,mx=21*60;days.forEach(d=>{const k=ymd(d);[...data.filter(a=>a.d==k),...comps(k)].forEach(a=>{const s0=toMin(a.h);if(s0<mn)mn=s0;if(s0+ +(a.du||45)>mx)mx=s0+ +(a.du||45)})});H0=Math.max(0,Math.floor(mn/60));H1=Math.min(24,Math.ceil(mx/60))}
+ if(state.view=='semana')days=days.filter(d=>d.getDay()%6||evDia(ymd(d)).length||comp.some(c=>c.d==ymd(d)));
+ {let mn=7*60,mx=21*60;days.forEach(d=>{const k=ymd(d);[...evDia(k),...comps(k)].forEach(a=>{const s0=toMin(a.h);if(s0<mn)mn=s0;if(s0+ +(a.du||45)>mx)mx=s0+ +(a.du||45)})});H0=Math.max(0,Math.floor(mn/60));H1=Math.min(24,Math.ceil(mx/60))}
  const today=ymd(new Date()),h=(H1-H0)*PX;
  let html=`<div class="grid" style="--h:${PX}px;--n:${days.length};grid-template-columns:52px repeat(${days.length},minmax(0,1fr))"><div class="ch tcol"></div>`;
  days.forEach(d=>{const k=ymd(d);
   html+=`<div class="ch${k==today?' today':''}"><span>${DIAS[d.getDay()]}</span><b>${d.getDate()}</b></div>`});
  html+=`<div class="tcol" style="height:${h}px">${Array.from({length:H1-H0},(_,i)=>`<div>${pad(H0+i)}:00</div>`).join('')}</div>`;
  days.forEach(d=>{const k=ymd(d),we=d.getDay()%6==0;
-  const ev=lanes([...data.filter(a=>a.d==k),...comps(k)]);
+  const ev=lanes([...evDia(k),...comps(k)]);
   html+=`<div class="col${we?' we':''}" data-d="${k}" style="height:${h}px">`;
   ev.forEach(a=>{const top=(toMin(a.h)-H0*60)/60*PX,ht=Math.max(a.du/60*PX-3,30),w=100/a._n;
    if(a.kind=='c'){html+=`<button type="button" class="ev comp${match(a)?'':' dim'}" data-cid="${a.id}" title="${esc(a.c)} · ${esc(a.n)}" style="top:${top+1}px;height:${ht}px;left:calc(${a._l*w}% + 3px);width:calc(${w}% - 6px);background-color:${CCOR[a.c]||'#64748b'}">${ht<56&&days.length>1?`<b>${esc(a.n||a.c)} <em>${esc(a.h)}</em></b>`:`<b>${esc(a.n||a.c)}</b><span>${esc(a.h)}–${esc(a.f)} · ${esc(a.c)}</span>`}</button>`;return}
-   html+=`<button type="button" class="ev st-${a.st}${match(a)?'':' dim'}" data-id="${a.id}" title="${esc(a.p)} · ${esc(a.t)} · ${ST[a.st]}" style="top:${top+1}px;height:${ht}px;left:calc(${a._l*w}% + 3px);width:calc(${w}% - 6px);background-color:${COR[a.t]||'#64748b'}">${ht<56&&days.length>1?`<b>${ehNiver(a.p,k)?'<i class="niv" title="Aniversário">🎂</i>':''}${esc(a.p)} <em>${esc(a.h)}</em></b>`:`<b>${ehNiver(a.p,k)?'<i class="niv" title="Aniversário">🎂</i>':''}${esc(a.p)}</b><span>${esc(a.h)} · ${esc(a.t)}</span>`}</button>`});
+   const fx=a.fid?'<i class="fix-tag" title="Horário fixo">↻</i>':'';
+   html+=`<button type="button" class="ev st-${a.st}${match(a)?'':' dim'}" data-id="${a.id}" title="${esc(a.p)} · ${esc(a.t)} · ${ST[a.st]}${a.fid?' · Fixo':''}" style="top:${top+1}px;height:${ht}px;left:calc(${a._l*w}% + 3px);width:calc(${w}% - 6px);background-color:${COR[a.t]||'#64748b'}">${ht<56&&days.length>1?`<b>${ehNiver(a.p,k)?'<i class="niv" title="Aniversário">🎂</i>':''}${fx}${esc(a.p)} <em>${esc(a.h)}</em></b>`:`<b>${ehNiver(a.p,k)?'<i class="niv" title="Aniversário">🎂</i>':''}${fx}${esc(a.p)}</b><span>${esc(a.h)} · ${esc(a.t)}</span>`}</button>`});
   if(k==today){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=H0*60&&m<=H1*60)html+=`<div class="now" style="top:${(m-H0*60)/60*PX}px"></div>`}
   html+='</div>'});
  return html+'</div>'}
 function month(){const[a]=range(),s=mon(a),today=ymd(new Date());let h=`<div class="month">${['seg','ter','qua','qui','sex','sáb','dom'].map(d=>`<div class="dh">${d}</div>`).join('')}`;
  for(let i=0;i<42;i++){const d=add(s,i),k=ymd(d);if(i==35&&d.getMonth()!=a.getMonth())break;
-  const ev=[...data.filter(x=>x.d==k),...comps(k)].filter(match).sort((x,y)=>toMin(x.h)-toMin(y.h));
+  const ev=[...evDia(k),...comps(k)].filter(match).sort((x,y)=>toMin(x.h)-toMin(y.h));
   h+=`<div class="mc${d.getMonth()!=a.getMonth()?' out':''}${k==today?' today':''}" data-day="${k}"><div class="d">${d.getDate()}</div>${ev.slice(0,3).map(x=>`<div class="p" style="background:${x.kind=='c'?CCOR[x.c]:x.st=='des'?'#c81e1e':COR[x.t]}">${esc(x.h)} ${esc(x.kind=='c'?(x.n||x.c):x.p.split(' ')[0])}</div>`).join('')}${ev.length>3?`<div class="note">+${ev.length-3} mais</div>`:''}</div>`}
  return h+'</div>'}
 
-function pacientes(){const m={};data.forEach(a=>{(m[a.p]??={n:0,last:'',next:''});const r=m[a.p];r.n++;const t=ymd(new Date());if(a.d<=t&&a.d>r.last)r.last=a.d;if(a.d>t&&(!r.next||a.d<r.next))r.next=a.d});
+function pacientes(){const m={};const t=ymd(new Date());
+ data.forEach(a=>{(m[a.p]??={n:0,last:'',next:'',fix:[]});const r=m[a.p];r.n++;if(a.d<=t&&a.d>r.last)r.last=a.d;if(a.d>t&&(!r.next||a.d<r.next))r.next=a.d});
+ fixos.filter(f=>f.ativo!==false).forEach(f=>{(m[f.p]??={n:0,last:'',next:'',fix:[]});m[f.p].fix.push(fmtDias(f.days)+' '+f.h)});
  const rows=Object.entries(m).filter(([p])=>!state.q||p.toLowerCase().includes(state.q)).sort();
  const f=s=>s?s.split('-').reverse().join('/'):'—';
  return `<div class="head"><h1>Pacientes</h1><button type="button" class="btn pri" id="bnew">+ Novo atendimento</button></div>
- <div class="panel"><p class="note" style="margin:0 0 10px">Toque no paciente para editar nome, telefone e aniversário.</p><table class="stack"><thead><tr><th>Paciente</th><th>Telefone</th><th>Aniversário</th><th class="r">Sessões</th><th>Última</th><th>Próxima</th><th></th></tr></thead><tbody>${rows.map(([p,r])=>`<tr class="clk" data-pac="${esc(p)}"><td><b>${esc(p)}</b>${ehNiver(p,ymd(new Date()))?' 🎂':''}</td><td>${esc(telOfP(p))||'—'}</td><td>${nascOf(p)?dbr(nascOf(p)).slice(0,5):'—'}</td><td class="r">${r.n}</td><td>${f(r.last)}</td><td>${f(r.next)}</td><td class="r"><button type="button" class="ped">Editar</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nenhum paciente encontrado.</td></tr>'}</tbody></table></div>`}
-function dash(){const t=ymd(new Date()),hj=data.filter(a=>a.d==t&&ativo(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
+ <div class="panel"><p class="note" style="margin:0 0 10px">Toque no paciente para editar nome, telefone e aniversário.</p><table class="stack"><thead><tr><th>Paciente</th><th>Telefone</th><th>Horário fixo</th><th class="r">Sessões</th><th>Última</th><th>Próxima</th><th></th></tr></thead><tbody>${rows.map(([p,r])=>`<tr class="clk" data-pac="${esc(p)}"><td><b>${esc(p)}</b>${ehNiver(p,ymd(new Date()))?' 🎂':''}</td><td>${esc(telOfP(p))||'—'}</td><td>${r.fix.length?`<span class="tag">↻ ${esc(r.fix.join(' · '))}</span>`:'—'}</td><td class="r">${r.n}</td><td>${f(r.last)}</td><td>${f(r.next)}</td><td class="r"><button type="button" class="ped">Editar</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nenhum paciente encontrado.</td></tr>'}</tbody></table></div>`}
+function dash(){const t=ymd(new Date()),hj=evDia(t).filter(ativo).sort((a,b)=>toMin(a.h)-toMin(b.h));
  const por=TIPOS.map(([k,c])=>[k,c,data.filter(a=>a.t==k).length]),mx=Math.max(1,...por.map(x=>x[2]));
- return `${avisoNiver()}<div class="head"><h1>Dashboard</h1></div>${painelNiver()}<div class="stats" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+ return `${avisoNiver()}<div class="head"><h1>Dashboard</h1></div>${painelNiver()}<div class="two">
  <div class="panel"><h3 style="margin:0 0 10px">Atendimentos de hoje</h3><div class="list">${hj.map(a=>`<div class="li"><span class="dot" style="background:${COR[a.t]}"></span><div><b>${esc(a.h)} · ${esc(a.p)}</b><small>${esc(a.t)}</small></div><small>${ST[a.st]}</small></div>`).join('')||'<div class="empty">Nenhum atendimento hoje.</div>'}</div></div>
  <div class="panel"><h3 style="margin:0 0 10px">Por procedimento</h3>${por.map(([k,c,n])=>`<div style="display:grid;grid-template-columns:100px minmax(0,1fr) 30px;gap:8px;align-items:center;margin:6px 0;font-size:13px"><span>${k}</span><div style="background:var(--line);border-radius:5px;height:10px"><div style="width:${n/mx*100}%;background:${c};height:100%;border-radius:5px"></div></div><b style="text-align:right">${n}</b></div>`).join('')}</div></div>`}
 const bars=rows=>{const mx=Math.max(1,...rows.map(r=>r[2]));return rows.map(([k,c,n])=>`<div class="hb"><span>${esc(k)}</span><div><i style="width:${n/mx*100}%;background:${c}"></i></div><b>${brl(n)}</b></div>`).join('')};
@@ -580,7 +642,7 @@ function fin(){const M=state.fm,mk=ymd(M).slice(0,7),inM=data.filter(a=>a.d.star
  <form id="dform" class="addrow"><input id="dn" placeholder="Nova despesa (ex.: contador)" required><input id="dv" type="number" step="0.01" min="0" placeholder="R$" required><button class="btn pri">Adicionar</button></form></div>`}
 function msgText(a){const first=a.p.split(' ')[0],tom=a.d==ymd(add(new Date(),1)),hoje=a.d==ymd(new Date());
  return `Olá, ${first}! Passando para lembrar da sua sessão de ${a.t} ${hoje?'hoje':tom?'amanhã':'no dia '+dbr(a.d)}, às ${a.h}. Pode confirmar respondendo SIM? Obrigado!`}
-function msg(){const l=data.filter(a=>a.d==state.md&&ativo(a)&&match(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
+function msg(){const l=evDia(state.md).filter(a=>ativo(a)&&match(a)).sort((a,b)=>toMin(a.h)-toMin(b.h));
  return `<div class="head"><h1>Mensagens</h1><label class="btn">Dia <input type="date" id="md" value="${state.md}" style="border:0;background:none"></label></div>
  <p class="note" style="margin:0">Lembretes prontos para enviar pelo WhatsApp a cada paciente do dia escolhido. O botão abre o WhatsApp com o texto já escrito; você só aperta enviar.</p>
  <div class="list">${l.map(a=>{const t=msgText(a),n=(a.tel||'').replace(/\D/g,'');return `<div class="panel msg"><div class="mh"><span class="dot" style="background:${COR[a.t]}"></span><div><b>${esc(a.h)} · ${esc(a.p)}</b><small>${esc(a.tel)||'sem telefone'} · ${ST[a.st]}</small></div></div>
@@ -677,12 +739,12 @@ function ajuda(){const it=[['Agendar','Na Agenda, clique num horário vazio ou e
  <div class="panel sup"><div class="av">FS</div><div><h3>Fale com o suporte</h3><p>Fabiano Souza · WhatsApp (35) 97400-9617 · fabianoledur@gmail.com</p><p>Dúvidas, problemas ou sugestões: chame no WhatsApp.</p></div>
  <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri wa" href="${CTX.waLink('Olá, Fabiano! Preciso de ajuda com a FisioAgenda.')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg> Chamar no WhatsApp</a></div></div>
  <div class="panel"><h3>Como usar a FisioAgenda</h3><div class="list">${it.map(([t,d])=>`<div class="li"><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div></div>`}
-function backup(){const j=JSON.stringify({app:'FisioAgenda',versao:1,gerado:new Date().toISOString(),data,desp,comp,laudos,prof,espera,precos:PRECO},null,1);
+function backup(){const j=JSON.stringify({app:'FisioAgenda',versao:2,gerado:new Date().toISOString(),data,fixos,desp,comp,laudos,prof,espera,precos:PRECO},null,1);
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download='fisioagenda-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
   $('#bkmsg').textContent='Backup gerado. Confira a pasta de downloads.'}catch(e){$('#bkmsg').textContent='Não foi possível baixar o backup neste aparelho.'}}
 function restore(file){const r=new FileReader();r.onload=()=>{try{const b=JSON.parse(r.result);
   if(b.app!=='FisioAgenda'||!Array.isArray(b.data))throw 0;
-  data=b.data;desp=Array.isArray(b.desp)?b.desp:[];comp=Array.isArray(b.comp)?b.comp:[];espera=Array.isArray(b.espera)?b.espera:[];
+  data=b.data;fixos=Array.isArray(b.fixos)?b.fixos:[];desp=Array.isArray(b.desp)?b.desp:[];comp=Array.isArray(b.comp)?b.comp:[];espera=Array.isArray(b.espera)?b.espera:[];
   laudos=b.laudos&&typeof b.laudos=='object'?b.laudos:{};prof=b.prof&&typeof b.prof=='object'?b.prof:{};
   if(b.precos)for(const k in PRECO)if(+b.precos[k]>=0)PRECO[k]=+b.precos[k];
   data.forEach(a=>{if(!PRECO[a.t])a.t=OLD[a.t]||'Ortopedia';if(!ST[a.st])a.st='ag';a.du=+a.du||45});
@@ -709,25 +771,56 @@ function render(){if(state.page=='cfg'&&!ADMIN)state.page='ajuda';nav();const P=
  if(state.page=='cfg')carregarAcessos();
  }
 
-const dlg=$('#dlg');let editing=null;
+const dlg=$('#dlg');let editing=null,editingFixo=null,editingVirt=null;
 $('#ft').innerHTML=TIPOS.map(([t])=>`<option>${t}</option>`).join('');
 $('#fst').innerHTML=Object.entries(ST).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('#fdias').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" class="dia" data-dw="${d}">${DIAS[d]}</button>`).join('');
+const getDias=()=>[...document.querySelectorAll('#fdias .dia.on')].map(b=>+b.dataset.dw);
+const setDias=ds=>{const s=new Set(ds||[]);document.querySelectorAll('#fdias .dia').forEach(b=>b.classList.toggle('on',s.has(+b.dataset.dw)))};
+$('#fdias').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(b)b.classList.toggle('on')});
+function syncFixoUI(){
+ if(editingFixo){
+  const all=$('#fscope').value=='all';
+  $('#fdias-wrap').hidden=!all;
+ }else{
+  $('#fdias-wrap').hidden=!$('#ffixo').checked;
+  if($('#ffixo').checked&&!getDias().length&&$('#fd').value)setDias([parse($('#fd').value).getDay()]);
+ }
+}
+$('#ffixo').addEventListener('change',syncFixoUI);
+$('#fscope').addEventListener('change',syncFixoUI);
+$('#fd').addEventListener('change',()=>{if(!editingFixo&&$('#ffixo').checked&&getDias().length<=1&&$('#fd').value)setDias([parse($('#fd').value).getDay()])});
 let mode='at',editingC=null;
 function setTab(m){mode=m;document.querySelectorAll('#ftabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab==m));
  $('#gat').hidden=m!='at';$('#gcp').hidden=m!='cp';
  ['#fp','#fd','#fh'].forEach(q=>$(q).required=m=='at');['#cd','#ch','#cfim'].forEach(q=>$(q).required=m=='cp');
- const ed=editing||editingC;$('#ftitle').textContent=ed?(editing?'Editar atendimento':'Editar compromisso'):(m=='at'?'Novo atendimento':'Novo compromisso');
+ const ed=editing||editingVirt||editingC;$('#ftitle').textContent=ed?(editingC?'Editar compromisso':(editingFixo?'Editar horário fixo':'Editar atendimento')):(m=='at'?'Novo atendimento':'Novo compromisso');
  $('#fdel').style.visibility=ed?'visible':'hidden'}
 let ccVal='';const setCC=v=>{ccVal=v;document.querySelectorAll('#cc .chip').forEach(b=>{const on=b.dataset.cc==v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});if(v)$('#ccerr').hidden=true};
 $('#cc').innerHTML=CTIP.map(([t])=>`<button type="button" class="chip" role="radio" aria-checked="false" data-cc="${t}">${t}</button>`).join('');
 $('#cc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b)setCC(b.dataset.cc)});
 function openForm(a,m){a=a||{};fromEspera=null;m=m||(a.kind=='c'?'cp':'at');
- editing=m=='at'&&a.id?a:null;editingC=m=='cp'&&a.id?comp.find(c=>c.id==a.id):null;
+ editingVirt=m=='at'&&a._v?a:null;
+ editing=m=='at'&&a.id&&!a._v?a:null;
+ editingFixo=m=='at'&&a.fid?fixos.find(f=>f.id==a.fid&&f.ativo!==false)||null:null;
+ editingC=m=='cp'&&a.id?comp.find(c=>c.id==a.id):null;
  const v=m=='at'?a:{},c=editingC||{};
- $('#pacs').innerHTML=[...new Set(data.map(x=>x.p))].sort().map(p=>`<option value="${esc(p)}">`).join('');
+ $('#pacs').innerHTML=[...new Set([...data.map(x=>x.p),...fixos.map(x=>x.p)])].sort().map(p=>`<option value="${esc(p)}">`).join('');
  $('#fp').value=v.p||'';$('#fd').value=a.d||ymd(state.ref);$('#fh').value=a.h||'09:00';
  $('#ft').value=v.t||'Ortopedia';$('#fst').value=v.st||'ag';$('#fo').value=v.o||'';$('#fnf').checked=!!v.nf;
  $('#ftel').value=v.tel||'';$('#fnasc').value=v.nasc||nascOf(v.p)||'';$('#fv').value=v.v??PRECO[$('#ft').value];$('#fpg').value=v.pg||'pend';
+ if(editingFixo){
+  $('#fscope-box').hidden=false;$('#ffixo-wrap').hidden=true;
+  $('#fscope-txt').textContent='↻ Fixo: '+fmtDias(editingFixo.days)+' · '+editingFixo.h;
+  $('#fscope').value='all';setDias(editingFixo.days);
+ }else if(editing){
+  $('#fscope-box').hidden=true;$('#ffixo-wrap').hidden=false;$('#ffixo').checked=false;
+  setDias([parse($('#fd').value).getDay()]);
+ }else{
+  $('#fscope-box').hidden=true;$('#ffixo-wrap').hidden=false;$('#ffixo').checked=true;
+  setDias([parse($('#fd').value).getDay()]);
+ }
+ syncFixoUI();
  setCC(c.c||'');$('#cn').value=c.n||'';$('#cd').value=c.d||a.d||ymd(state.ref);$('#ch').value=c.h||a.h||'09:00';
  $('#cfim').value=c.f||toT(Math.min(toMin($('#ch').value)+60,23*60+45));$('#co').value=c.o||'';
  $('#ftabs').hidden=false;setTab(m);dlg.classList.add('open');setTimeout(()=>(m=='at'?$('#fp'):$('#cn')).focus(),30)}
@@ -737,6 +830,11 @@ $('#ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');
  setTab(b.dataset.tab)});
 $('#ch').addEventListener('change',()=>{if(toMin($('#cfim').value||'00:00')<=toMin($('#ch').value))$('#cfim').value=toT(Math.min(toMin($('#ch').value)+60,23*60+45))});
 const close=()=>dlg.classList.remove('open');
+$('#fend').onclick=()=>{if(!editingFixo)return;
+ const refD=$('#fd').value||ymd(new Date());
+ editingFixo.ativo=false;editingFixo.fim=ymd(add(parse(refD),-1));
+ data=data.filter(a=>!(a.fid==editingFixo.id&&a.d>=refD&&a.st=='ag'));
+ save();close();render()};
 $('#form').addEventListener('submit',e=>{e.preventDefault();
  if(mode=='cp'){let f=$('#cfim').value;if(toMin(f)<=toMin($('#ch').value))f=toT(Math.min(toMin($('#ch').value)+60,23*60+45));
   if(!ccVal){$('#ccerr').hidden=false;return}
@@ -745,11 +843,34 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
   save();close();render();return}
  const v={p:$('#fp').value.trim(),d:$('#fd').value,h:$('#fh').value,t:$('#ft').value,st:$('#fst').value,o:$('#fo').value,
   tel:$('#ftel').value.trim(),nasc:$('#fnasc').value,v:+$('#fv').value||0,pg:$('#fpg').value,nf:$('#fnf').checked};
- if(v.tel)data.forEach(a=>{if(a.p==v.p&&!a.tel)a.tel=v.tel});
- if(v.nasc)data.forEach(a=>{if(a.p==v.p)a.nasc=v.nasc});
+ if(v.tel){data.forEach(a=>{if(a.p==v.p&&!a.tel)a.tel=v.tel});fixos.forEach(f=>{if(f.p==v.p&&!f.tel)f.tel=v.tel})}
+ if(v.nasc){data.forEach(a=>{if(a.p==v.p)a.nasc=v.nasc});fixos.forEach(f=>{if(f.p==v.p)f.nasc=v.nasc})}
  if(fromEspera){espera=espera.filter(x=>x.id!=fromEspera);fromEspera=null}
  if(editingC&&!editing){comp=comp.filter(x=>x!==editingC);editingC=null}
- if(editing)Object.assign(editing,v);else data.push({id:Math.max(0,...data.map(x=>x.id))+1,du:45,s:'Studio Principal',dor:'',...v});
+ if(editingFixo){
+  if($('#fscope').value=='all'){
+   const ds=getDias();const days=ds.length?ds:[parse(v.d).getDay()];
+   Object.assign(editingFixo,{p:v.p,days,h:v.h,t:v.t,tel:v.tel,nasc:v.nasc,v:v.v,pg:v.pg,nf:v.nf,o:v.o});
+   const keep=[];
+   data.forEach(a=>{
+    if(a.fid==editingFixo.id&&a.st!='alta'&&a.st!='des'){
+     if(days.includes(parse(a.d).getDay()))keep.push({...a,p:v.p,h:v.h,t:v.t,tel:v.tel,nasc:v.nasc,v:v.v,pg:v.pg,nf:v.nf,o:v.o});
+    }else keep.push(a);
+   });
+   data=keep;
+   if(v.st!='ag'||editing)materialize(editingFixo.id,v.d,v);
+  }else{
+   if(editing)Object.assign(editing,v);else materialize(editingFixo.id,v.d,v);
+  }
+ }else if($('#ffixo').checked){
+  const ds=getDias();const days=ds.length?ds:[parse(v.d).getDay()];
+  const nf={id:Math.max(0,...fixos.map(x=>+x.id||0))+1,p:v.p,days,h:v.h,du:45,s:'Studio Principal',t:v.t,tel:v.tel,nasc:v.nasc,v:v.v,pg:'pend',nf:v.nf,o:v.o,ini:null,fim:null,ativo:true};
+  fixos.push(nf);
+  if(editing){Object.assign(editing,v,{fid:nf.id})}
+  else if(v.st!='ag'||v.pg!='pend'){data.push({id:Math.max(0,...data.map(x=>+x.id||0))+1,fid:nf.id,du:45,s:'Studio Principal',dor:'',...v})}
+ }else{
+  if(editing)Object.assign(editing,v);else data.push({id:Math.max(0,...data.map(x=>+x.id||0))+1,du:45,s:'Studio Principal',dor:'',...v});
+ }
  save();close();render()});
 $('#fpg').innerHTML=Object.entries(PAG).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 $('#ft').addEventListener('change',()=>{$('#fv').value=PRECO[$('#ft').value]});
@@ -770,7 +891,20 @@ document.addEventListener('submit',e=>{if(e.target.id!='dform')return;e.preventD
 function copyText(id,btn){const ta=$('#mt'+id),done=()=>{btn.textContent='Copiado!';setTimeout(()=>btn.textContent='Copiar texto',1500)};
  const fb=()=>{ta.select();try{document.execCommand('copy');done()}catch(e){btn.textContent='Selecione e copie'}};
  try{navigator.clipboard.writeText(ta.value).then(done,fb)}catch(e){fb()}}
-$('#fdel').onclick=()=>{if(editingC){comp=comp.filter(x=>x!==editingC)}else if(editing){data=data.filter(x=>x!==editing)}else return;save();close();render()};
+$('#fdel').onclick=()=>{
+ if(editingC){comp=comp.filter(x=>x!==editingC)}
+ else if(editingFixo){
+  if($('#fscope').value=='all'){
+   const refD=$('#fd').value||ymd(new Date());
+   editingFixo.ativo=false;editingFixo.fim=ymd(add(parse(refD),-1));
+   data=data.filter(a=>!(a.fid==editingFixo.id&&a.d>=refD&&a.st=='ag'));
+  }else{
+   if(editing)editing.st='des';else materialize(editingFixo.id,$('#fd').value,{st:'des'});
+  }
+ }
+ else if(editing){data=data.filter(x=>x!==editing)}
+ else return;
+ save();close();render()};
 dlg.addEventListener('click',e=>{if(e.target==dlg)close()});
 const wdlg=$('#wdlg');let fromEspera=null;
 $('#wt').innerHTML=TIPOS.map(([t])=>`<option>${t}</option>`).join('');
@@ -802,6 +936,7 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();const old=pacAtual;
  const nn=$('#pnome').value.trim().replace(/\s+/g,' '),tel=$('#ptel').value.trim(),nasc=$('#pnasc').value;
  if(!nn){$('#perr').textContent='Digite o nome do paciente.';$('#perr').hidden=false;return}
  data.forEach(a=>{if(a.p==old){a.p=nn;a.tel=tel;if(nasc)a.nasc=nasc;else delete a.nasc}});
+ fixos.forEach(f=>{if(f.p==old){f.p=nn;f.tel=tel;if(nasc)f.nasc=nasc;else delete f.nasc}});
  espera.forEach(w=>{if(w.p==old){w.p=nn;if(tel)w.tel=tel}});
  if(nn!=old){if(laudos[old]&&!laudos[nn])laudos[nn]=laudos[old];delete laudos[old];if(state.rp==old)state.rp=nn;if(state.lp==old)state.lp=nn}
  save();pclose();render()});
@@ -820,20 +955,20 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#sair'))return CTX.sair();
  const ac=t.closest('[data-acod]');if(ac){ac.disabled=true;CTX.gerarCodigo(ac.dataset.acod).then(r=>{ac.disabled=false;if(r.erro){$('#amsg').textContent='Não foi possível gerar o código.';return}mostrarCodigo(ac.dataset.acod,ac.dataset.anome,r.codigo,!!ac.dataset.aativo)});return}
  const wp=t.closest('#wipe');if(wp){if(!wipeT){wp.textContent='Tem certeza? Clique de novo para apagar tudo';wipeT=setTimeout(()=>{wipeT=0;const b=$('#wipe');if(b)b.textContent='Apagar todos os dados'},5000);return}
-  clearTimeout(wipeT);wipeT=0;data=[];desp=[];comp=[];espera=[];laudos={};save();state.page='agenda';render();return}
+  clearTimeout(wipeT);wipeT=0;data=[];fixos=[];desp=[];comp=[];espera=[];laudos={};save();state.page='agenda';render();return}
  if(t.closest('#lclear')){delete laudos[LK()];save();render();return}
  const fm=t.closest('[data-fmv]');if(fm){const M=state.fm;state.fm=new Date(M.getFullYear(),M.getMonth()+ +fm.dataset.fmv,1);render();return}
  const dd=t.closest('[data-dd]');if(dd){desp=desp.filter(d=>d.id!=dd.dataset.dd);save();render();return}
  const cp=t.closest('[data-copy]');if(cp)return copyText(cp.dataset.copy,cp);
  const wa=t.closest('[data-wa]');if(wa){const ta=$('#mt'+wa.dataset.wa);if(ta)wa.href=wa.href.split('?')[0]+'?text='+encodeURIComponent(ta.value);return}
- const cf=t.closest('[data-cf]');if(cf){data.find(x=>x.id==cf.dataset.cf).st='cf';save();render();return}
+ const cf=t.closest('[data-cf]');if(cf){const vid=parseVid(cf.dataset.cf);if(vid)materialize(vid.fid,vid.d,{st:'cf'});else{const x=data.find(x=>x.id==cf.dataset.cf);if(x)x.st='cf'}save();render();return}
  const rpt=t.closest('[data-rpt]');if(rpt){state.rp=rpt.dataset.rpt;render();window.scrollTo({top:0,behavior:'smooth'});return}
  const step={dia:1,semana:7}[state.view];
  if(t.closest('#prev')||t.closest('#next')){const s=t.closest('#prev')?-1:1;const r=state.ref;
   state.ref=step?add(r,s*step):new Date(r.getFullYear(),r.getMonth()+s,1);render();return}
  if(t.closest('#hoje')){state.ref=new Date();render();return}
  const v=t.closest('[data-v]');if(v){state.view=v.dataset.v;render();return}
- const ev=t.closest('.ev');if(ev)return ev.dataset.cid?openForm({...comp.find(x=>x.id==ev.dataset.cid),kind:'c'},'cp'):openForm(data.find(x=>x.id==ev.dataset.id));
+ const ev=t.closest('.ev');if(ev){if(ev.dataset.cid)return openForm({...comp.find(x=>x.id==ev.dataset.cid),kind:'c'},'cp');const vid=parseVid(ev.dataset.id);if(vid)return openForm(evDia(vid.d).find(x=>x.id==ev.dataset.id));return openForm(data.find(x=>x.id==ev.dataset.id))}
  const nfb=t.closest('[data-nfok]');if(nfb){data.find(x=>x.id==nfb.dataset.nfok).nfok=true;save();render();return}
  const md=t.closest('[data-day]');if(md){state.ref=parse(md.dataset.day);state.view='dia';render();return}
  const col=t.closest('.col');if(col){const r=col.getBoundingClientRect();let m=H0*60+Math.floor((e.clientY-r.top)/PX*4)*15;
