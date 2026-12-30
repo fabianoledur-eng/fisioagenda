@@ -525,13 +525,49 @@ if(!Array.isArray(fixos)){
   if(fixos.length)save();
  }
 }
+const normP=s=>String(s||'').trim().toLowerCase();
+function dedupFixos(){
+ let mudou=false;
+ const byKey=new Map(),out=[];
+ fixos.forEach(f=>{
+  if(f.ativo===false){out.push(f);return}
+  const k=normP(f.p)+'|'+(f.h||'');
+  const ex=byKey.get(k);
+  if(!ex){byKey.set(k,f);out.push(f)}
+  else{
+   mudou=true;
+   ex.days=[...new Set([...(ex.days||[]),...(f.days||[])])];
+   if(!ex.tel&&f.tel)ex.tel=f.tel;
+   if(!ex.nasc&&f.nasc)ex.nasc=f.nasc;
+   if(!ex.o&&f.o)ex.o=f.o;
+   data.forEach(a=>{if(a.fid==f.id)a.fid=ex.id});
+  }
+ });
+ if(mudou)fixos=out;
+ const seen=new Map(),keepData=[];
+ data.forEach(a=>{
+  const k=normP(a.p)+'|'+a.d+'|'+a.h;
+  const idx=seen.get(k);
+  if(idx===undefined){seen.set(k,keepData.length);keepData.push(a)}
+  else{
+   const prev=keepData[idx];
+   const score=x=>(x.st=='alta'?4:x.st=='cf'?3:x.st=='des'?2:1)+(x.pg&&x.pg!='pend'?2:0)+(x.o?1:0)+(x.fid?0.5:0);
+   if(score(a)>score(prev))keepData[idx]=a;
+   mudou=true;
+  }
+ });
+ if(keepData.length!==data.length)data=keepData;
+ return mudou;
+}
+if(dedupFixos())save();
 const fixoAtivoEm=(f,k)=>{if(!f||!Array.isArray(f.days)||!f.days.length)return false;if(f.ini&&k<f.ini)return false;if(f.fim&&k>f.fim)return false;if(f.ativo===false&&!f.fim)return false;return f.days.includes(parse(k).getDay())};
 function evDia(k){
  const real=data.filter(a=>a.d==k);
  const virt=[];
  fixos.forEach(f=>{
   if(!fixoAtivoEm(f,k))return;
-  if(real.some(a=>a.fid==f.id||(a.p==f.p&&a.h==f.h)))return;
+  if(real.some(a=>a.fid==f.id||(normP(a.p)==normP(f.p)&&a.h==f.h)))return;
+  if(virt.some(a=>normP(a.p)==normP(f.p)&&a.h==f.h))return;
   virt.push({id:'f_'+f.id+'_'+k,fid:f.id,_v:true,p:f.p,d:k,h:f.h,du:f.du||45,s:f.s||'Studio Principal',t:f.t,st:'ag',v:f.v??PRECO[f.t]??120,pg:f.pg||'pend',nf:!!f.nf,tel:f.tel||telOfP(f.p),nasc:f.nasc||nascOf(f.p),dor:'',o:f.o||''});
  });
  return [...real,...virt];
@@ -811,6 +847,7 @@ function restore(file){const r=new FileReader();r.onload=()=>{try{const b=JSON.p
   laudos=b.laudos&&typeof b.laudos=='object'?b.laudos:{};prof=b.prof&&typeof b.prof=='object'?b.prof:{};
   if(b.precos)for(const k in PRECO)if(+b.precos[k]>=0)PRECO[k]=+b.precos[k];
   data.forEach(a=>{if(!PRECO[a.t])a.t=OLD[a.t]||'Ortopedia';if(!ST[a.st])a.st='ag';a.du=+a.du||45});
+  dedupFixos();
   save();render();$('#bkmsg').textContent='Backup restaurado: '+data.length+' atendimentos.'}
  catch(e){$('#bkmsg').textContent='Este arquivo não é um backup válido da FisioAgenda.'}};r.readAsText(file)}
 let wipeT=0;
@@ -933,15 +970,22 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
    });
    data=keep;
    if(v.st!='ag'||editing)materialize(editingFixo.id,v.d,v);
+   dedupFixos();
   }else{
    if(editing)Object.assign(editing,v);else materialize(editingFixo.id,v.d,v);
   }
  }else if($('#ffixo').checked){
   const ds=getDias();const days=ds.length?ds:[parse(v.d).getDay()];
-  const nf={id:Math.max(0,...fixos.map(x=>+x.id||0))+1,p:v.p,days,h:v.h,du:45,s:'Studio Principal',t:v.t,tel:v.tel,nasc:v.nasc,v:v.v,pg:'pend',nf:v.nf,o:v.o,ini:null,fim:null,ativo:true};
-  fixos.push(nf);
+  let nf=fixos.find(f=>f.ativo!==false&&normP(f.p)==normP(v.p)&&f.h==v.h);
+  if(nf){
+   nf.days=[...new Set([...(nf.days||[]),...days])];
+   Object.assign(nf,{p:v.p,t:v.t,tel:v.tel||nf.tel,nasc:v.nasc||nf.nasc,v:v.v,nf:v.nf,o:v.o||nf.o});
+  }else{
+   nf={id:Math.max(0,...fixos.map(x=>+x.id||0))+1,p:v.p,days,h:v.h,du:45,s:'Studio Principal',t:v.t,tel:v.tel,nasc:v.nasc,v:v.v,pg:'pend',nf:v.nf,o:v.o,ini:null,fim:null,ativo:true};
+   fixos.push(nf);
+  }
   if(editing){Object.assign(editing,v,{fid:nf.id})}
-  else if(v.st!='ag'||v.pg!='pend'){data.push({id:Math.max(0,...data.map(x=>+x.id||0))+1,fid:nf.id,du:45,s:'Studio Principal',dor:'',...v})}
+  else if(v.st!='ag'||v.pg!='pend'){materialize(nf.id,v.d,v)}
  }else{
   if(editing)Object.assign(editing,v);else data.push({id:Math.max(0,...data.map(x=>+x.id||0))+1,du:45,s:'Studio Principal',dor:'',...v});
  }
