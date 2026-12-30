@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FisioAgenda</title>
 <meta name="description" content="Agenda e gestão para fisioterapeutas">
-<meta name="theme-color"a agende  content="#0f3a33">
+<meta name="theme-color" content="#0f3a33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FisioAgenda">
@@ -565,6 +565,7 @@ const comps=k=>comp.filter(c=>c.d==k).map(c=>({...c,kind:'c',du:Math.max(15,toMi
 /* ---------- Aniversários ---------- */
 function nascOf(p){if(!p)return '';let n='';data.forEach(a=>{if(a.p==p&&a.nasc)n=a.nasc});if(!n)fixos.forEach(f=>{if(f.p==p&&f.nasc)n=f.nasc});return n}
 function telOfP(p){const o=data.find(a=>a.p==p&&a.tel)||fixos.find(f=>f.p==p&&f.tel);return o?o.tel:''}
+const waNum=t=>{const d=String(t||'').replace(/\D/g,'');return d?(d.length<=11?'55'+d:d):''};
 function aniversarios(dias){const hoje=new Date();hoje.setHours(0,0,0,0);const vistos={},out=[];
  [...data,...fixos].forEach(a=>{if(!a.nasc||vistos[a.p])return;vistos[a.p]=1;const n=parse(a.nasc);if(isNaN(n))return;
   let prox=new Date(hoje.getFullYear(),n.getMonth(),n.getDate());if(prox<hoje)prox=new Date(hoje.getFullYear()+1,n.getMonth(),n.getDate());
@@ -578,8 +579,8 @@ const ehNiver=(p,k)=>{const n=nascOf(p);return !!n&&n.slice(5)==k.slice(5)};
 function msgParabens(p){const nome=p.split(' ')[0],ass=(prof&&prof.pnome)?prof.pnome:'sua fisioterapeuta';
  return `Feliz aniversário, ${nome}! 🎉 Desejo muita saúde, alegria e um novo ano cheio de conquistas. Um abraço, ${ass}.`}
 function avisoNiver(){const l=aniversarios(0);if(!l.length)return '';
- return `<div class="niver" role="status">${l.map(x=>{const tel=(telOfP(x.p)||'').replace(/\D/g,'');
-  return `<div class="nv"><span class="bolo" aria-hidden="true">🎂</span><div><b>Hoje é aniversário de ${esc(x.p)}</b><small>Completa ${x.idade} anos</small></div>${tel?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/55${tel}?text=${encodeURIComponent(msgParabens(x.p))}">Mandar parabéns</a>`:'<small>Sem telefone cadastrado</small>'}</div>`}).join('')}</div>`}
+ return `<div class="niver" role="status">${l.map(x=>{const tel=waNum(telOfP(x.p));
+  return `<div class="nv"><span class="bolo" aria-hidden="true">🎂</span><div><b>Hoje é aniversário de ${esc(x.p)}</b><small>Completa ${x.idade} anos</small></div>${tel?`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(msgParabens(x.p))}">Mandar parabéns</a>`:'<small>Sem telefone cadastrado</small>'}</div>`}).join('')}</div>`}
 function painelNiver(){const l=aniversarios(30);
  return `<div class="panel"><h3>Aniversários (próximos 30 dias)</h3><div class="list">${l.map(x=>`<div class="li"><span class="bolo" aria-hidden="true">🎂</span><div><b>${esc(x.p)}</b><small>${x.falta==0?'Hoje':x.falta==1?'Amanhã':dbr(ymd(x.data)).slice(0,5)+' · em '+x.falta+' dias'} · faz ${x.idade} anos</small></div></div>`).join('')||'<div class="empty">Nenhum aniversário nos próximos 30 dias. Cadastre a data de nascimento ao agendar.</div>'}</div></div>`}
 
@@ -748,7 +749,7 @@ const LAUDO=[
  {pg:3,sec:'5. Conclusão e conduta sugerida',rows:[[F('concl','Conclusão','t',{r:3})],[F('sug','Conduta sugerida / encaminhamentos','t',{r:3})],[F('orient','Orientações','t',{r:3})]]}];
 const PROF=['cidade','pnome','crefito'];
 const fieldHTML=f=>`<label class="lf${f.n?' nar':''}"><span>${f.l}:</span>${f.k=='t'?`<textarea id="L_${f.id}" rows="${f.r||2}"></textarea>`:`<input id="L_${f.id}" ${f.k=='d'?'type="date"':f.k=='n'?'type="number" min="0" max="10"':''}>`}</label>`;
-function laudo(){const pats=[...new Set(data.map(a=>a.p))].sort();
+function laudo(){const pats=[...new Set([...data.map(a=>a.p),...fixos.map(f=>f.p)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  const sub={1:'Documento técnico de avaliação, evolução e conduta fisioterapêutica (Resolução COFFITO nº 464/2016)',2:'Continuação',3:'Conclusão e identificação profissional'};
  const pages=[1,2,3].map(n=>`<section class="pg"><header class="dh"><h2>RELATÓRIO FISIOTERAPÊUTICO</h2><p>${sub[n]}</p></header>
   ${LAUDO.filter(b=>b.pg==n).map(b=>`${b.sec?`<h3 class="sh">${b.sec}</h3>`:''}${b.rows.map(r=>`<div class="lr">${r.map(fieldHTML).join('')}</div>`).join('')}`).join('')}
@@ -796,7 +797,7 @@ function cfg(){if(!ADMIN)return ajuda();return `<div class="head"><h1>Configura�
   <p class="note" id="bkmsg" role="status"></p></div>
  <div class="panel"><h3>Começar do zero</h3><p class="note" style="margin-top:0">Apaga os seus atendimentos, compromissos, lista de espera, despesas e laudos (inclusive os dados de exemplo da demonstração). Não mexe nos dados dos clientes.</p>
   <button type="button" class="btn dan" id="wipe">Apagar todos os dados</button></div>`}
-function ajuda(){const it=[['Agendar','Na Agenda, clique num horário vazio ou em “+ Novo”. Use a aba Compromissos para reunião escolar, médico ou pessoal (aparecem em vermelho).'],['Editar paciente','Em Pacientes, toque no nome do paciente para mudar nome, telefone (WhatsApp) e data de nascimento. Vale para todos os atendimentos dele.'],['Atualizar','Toque no botão ⟳ no topo para buscar as últimas mudanças. Um ponto vermelho nele avisa que há novidades feitas em outro aparelho.'],['Editar ou excluir','Clique no bloco do atendimento na agenda. Ali você muda status, valor, pagamento e nota fiscal.'],['Lista de espera','Botão “Lista de espera”: adicione quem aguarda vaga e use “Agendar” quando surgir um horário.'],['Financeiro','Sessões “Em alta” entram no faturado. Escolha a forma de pagamento nas pendentes para dar baixa.'],['Lembretes','Em Mensagens, escolha o dia e use “Abrir no WhatsApp” para cada paciente.'],['Laudo','Escolha o paciente, clique em “Preencher com dados da agenda”, complete e use “Imprimir / salvar PDF”.'],['Notebook e celular','Entre com o mesmo e-mail e senha nos dois. Tudo que você salvar aparece nos dois aparelhos.'],['Instalar no celular','No iPhone: Safari › Compartilhar › Adicionar à Tela de Início. No Android: Chrome › menu ⋮ › Instalar app.']];
+function ajuda(){const it=[['Agendar','Na Agenda, clique num horário vazio para agendar. Use a aba Compromissos para reunião escolar, médico ou pessoal (aparecem em vermelho).'],['Editar paciente','Em Pacientes, toque no nome do paciente para mudar nome, telefone (WhatsApp) e data de nascimento. Vale para todos os atendimentos dele.'],['Atualizar','O app se atualiza sozinho quando há novidades. Você também pode tocar no botão ⟳ no topo para atualizar na hora.'],['Editar ou excluir','Clique no bloco do atendimento na agenda. Ali você muda status, valor, pagamento e nota fiscal.'],['Lista de espera','Botão “Lista de espera”: adicione quem aguarda vaga e use “Agendar” quando surgir um horário.'],['Financeiro','Sessões “Em alta” entram no faturado. Escolha a forma de pagamento nas pendentes para dar baixa.'],['Lembretes','Em Mensagens, escolha o paciente ou o dia e use “Enviar no WhatsApp” ou “Enviar via WhatsApp”.'],['Laudo','Escolha o paciente, clique em “Preencher com dados da agenda”, complete e use “Imprimir / salvar PDF”.'],['Notebook e celular','Entre com o mesmo e-mail e senha nos dois. Tudo que você salvar aparece nos dois aparelhos.'],['Instalar no celular','No iPhone: Safari › Compartilhar › Adicionar à Tela de Início. No Android: Chrome › menu ⋮ › Instalar app.']];
  return `<div class="head"><h1>Suporte</h1></div>
  <div class="panel sup"><div class="av">FS</div><div><h3>Fale com o suporte</h3><p>Fabiano Souza · WhatsApp (35) 97400-9617 · fabianoledur@gmail.com</p><p>Dúvidas, problemas ou sugestões: chame no WhatsApp.</p></div>
  <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri wa" href="${CTX.waLink('Olá, Fabiano! Preciso de ajuda com a FisioAgenda.')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg> Chamar no WhatsApp</a></div></div>
@@ -861,7 +862,7 @@ function setTab(m){mode=m;document.querySelectorAll('#ftabs button').forEach(b=>
 let ccVal='';const setCC=v=>{ccVal=v;document.querySelectorAll('#cc .chip').forEach(b=>{const on=b.dataset.cc==v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});if(v)$('#ccerr').hidden=true};
 $('#cc').innerHTML=CTIP.map(([t])=>`<button type="button" class="chip" role="radio" aria-checked="false" data-cc="${t}">${t}</button>`).join('');
 $('#cc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b)setCC(b.dataset.cc)});
-function openForm(a,m){a=a||{};fromEspera=null;m=m||(a.kind=='c'?'cp':'at');
+function openForm(a,m){a=a||{};fromEspera=null;fromPac=null;m=m||(a.kind=='c'?'cp':'at');
  editingVirt=m=='at'&&a._v?a:null;
  editing=m=='at'&&a.id&&!a._v?a:null;
  editingFixo=m=='at'&&a.fid?fixos.find(f=>f.id==a.fid&&f.ativo!==false)||null:null;
@@ -905,8 +906,19 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
   save();close();render();return}
  const v={p:$('#fp').value.trim(),d:$('#fd').value,h:$('#fh').value,t:$('#ft').value,st:$('#fst').value,o:$('#fo').value,
   tel:$('#ftel').value.trim(),nasc:$('#fnasc').value,v:+$('#fv').value||0,pg:$('#fpg').value,nf:$('#fnf').checked};
- if(v.tel){data.forEach(a=>{if(a.p==v.p&&!a.tel)a.tel=v.tel});fixos.forEach(f=>{if(f.p==v.p&&!f.tel)f.tel=v.tel})}
+ if(fromPac&&v.p&&v.p!=fromPac){
+  const old=fromPac;
+  data.forEach(a=>{if(a.p==old)a.p=v.p});
+  fixos.forEach(f=>{if(f.p==old)f.p=v.p});
+  espera.forEach(w=>{if(w.p==old)w.p=v.p});
+  if(laudos[old]&&!laudos[v.p])laudos[v.p]=laudos[old];delete laudos[old];
+  if(state.rp==old)state.rp=v.p;if(state.lp==old)state.lp=v.p;if(state.mp==old)state.mp=v.p;if(state.mlpac==old)state.mlpac=v.p;
+ }
+ if(v.tel){data.forEach(a=>{if(a.p==v.p)a.tel=v.tel});fixos.forEach(f=>{if(f.p==v.p)f.tel=v.tel});espera.forEach(w=>{if(w.p==v.p)w.tel=v.tel})}
+ else if(fromPac){data.forEach(a=>{if(a.p==v.p)a.tel=''});fixos.forEach(f=>{if(f.p==v.p)f.tel=''})}
  if(v.nasc){data.forEach(a=>{if(a.p==v.p)a.nasc=v.nasc});fixos.forEach(f=>{if(f.p==v.p)f.nasc=v.nasc})}
+ else if(fromPac){data.forEach(a=>{if(a.p==v.p)delete a.nasc});fixos.forEach(f=>{if(f.p==v.p)delete f.nasc})}
+ fromPac=null;
  if(fromEspera){espera=espera.filter(x=>x.id!=fromEspera);fromEspera=null}
  if(editingC&&!editing){comp=comp.filter(x=>x!==editingC);editingC=null}
  if(editingFixo){
@@ -936,7 +948,7 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();
  save();close();render()});
 $('#fpg').innerHTML=Object.entries(PAG).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 $('#ft').addEventListener('change',()=>{$('#fv').value=PRECO[$('#ft').value]});
-$('#fp').addEventListener('change',()=>{const p=$('#fp').value.trim(),o=data.find(a=>a.p==p&&a.tel);if(o&&!$('#ftel').value)$('#ftel').value=o.tel;if(!$('#fnasc').value)$('#fnasc').value=nascOf(p)||''});
+$('#fp').addEventListener('change',()=>{const p=$('#fp').value.trim(),t=telOfP(p);if(t&&!$('#ftel').value)$('#ftel').value=t;if(!$('#fnasc').value)$('#fnasc').value=nascOf(p)||''});
 $('#fcan').onclick=close;
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.pay&&t.value){const a=data.find(x=>x.id==t.dataset.pay);a.pg=t.value;save();render()}
@@ -970,7 +982,7 @@ $('#fdel').onclick=()=>{
  else return;
  save();close();render()};
 dlg.addEventListener('click',e=>{if(e.target==dlg)close()});
-const wdlg=$('#wdlg');let fromEspera=null;
+const wdlg=$('#wdlg');let fromEspera=null,fromPac=null;
 $('#wt').innerHTML=TIPOS.map(([t])=>`<option>${t}</option>`).join('');
 function waitList(){const l=[...espera].sort((a,b)=>a.desde.localeCompare(b.desde));
  $('#wlist').innerHTML=l.map(a=>`<div class="li"><span class="dot" style="background:${COR[a.t]||'#64748b'}"></span><div><b>${esc(a.p)}</b><small>${esc(a.t)}${a.pref?' · '+esc(a.pref):''}</small><small>${esc(a.tel)||'sem telefone'} · na espera desde ${dbr(a.desde)}</small></div><button type="button" class="btn pri" data-wag="${a.id}">Agendar</button><button type="button" class="x" data-wdel="${a.id}" aria-label="Remover ${esc(a.p)} da espera">×</button></div>`).join('')||'<div class="empty">Ninguém na lista de espera.</div>';
@@ -997,15 +1009,15 @@ function openPac(p){
    const k=ymd(add(new Date(),i));
    if(fixoAtivoEm(fx,k)){
     const ev=evDia(k).find(a=>a.fid==fx.id);
-    if(ev)return openForm(ev,'at');
+    if(ev){openForm(ev,'at');fromPac=p;return}
    }
   }
-  return openForm({id:'f_'+fx.id+'_'+today,fid:fx.id,_v:true,p:fx.p,d:today,h:fx.h,du:fx.du||45,s:fx.s||'Studio Principal',t:fx.t,st:'ag',v:fx.v??PRECO[fx.t]??120,pg:fx.pg||'pend',nf:!!fx.nf,tel:fx.tel||telOfP(p),nasc:fx.nasc||nascOf(p),dor:'',o:fx.o||''},'at');
+  openForm({id:'f_'+fx.id+'_'+today,fid:fx.id,_v:true,p:fx.p,d:today,h:fx.h,du:fx.du||45,s:fx.s||'Studio Principal',t:fx.t,st:'ag',v:fx.v??PRECO[fx.t]??120,pg:fx.pg||'pend',nf:!!fx.nf,tel:fx.tel||telOfP(p),nasc:fx.nasc||nascOf(p),dor:'',o:fx.o||''},'at');fromPac=p;return;
  }
  const list=data.filter(a=>a.p==p).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
  const next=list.find(a=>a.d>=today)||list[list.length-1];
- if(next)return openForm(next,'at');
- openForm({p,tel:telOfP(p),nasc:nascOf(p)},'at');
+ if(next){openForm(next,'at');fromPac=p;return}
+ openForm({p,tel:telOfP(p),nasc:nascOf(p)},'at');fromPac=p;
 }
 const pclose=()=>{pdlg.classList.remove('open');pacAtual=null};
 $('#pcan').onclick=pclose;
@@ -1024,8 +1036,8 @@ function openNiver(){
  const hj=new Date(),mesNome=MESES[hj.getMonth()],l=aniversariantesMes();
  $('#ntit').textContent='🎂 Aniversariantes de '+mesNome;
  $('#nsub').textContent=l.length?l.length+' paciente(s) fazem aniversário em '+mesNome+'.':'Cadastre a data de nascimento em Pacientes ou ao agendar.';
- $('#nlist').innerHTML=l.map(x=>{const tel=(telOfP(x.p)||'').replace(/\D/g,'');
-  return `<div class="li"><span class="bolo" aria-hidden="true">🎂</span><div><b>${esc(x.p)}${x.hoje?' <span class="tag">Hoje</span>':''}</b><small>Dia ${pad(x.dia)}/${pad(hj.getMonth()+1)} · faz ${x.idade} anos</small></div>${tel?`<a class="btn wa" target="_blank" rel="noopener" style="min-height:36px;font-size:13px;padding:6px 12px" href="https://wa.me/55${tel}?text=${encodeURIComponent(msgParabens(x.p))}">Parabéns</a>`:''}</div>`}).join('')||'<div class="empty">Nenhum aniversariante neste mês.</div>';
+ $('#nlist').innerHTML=l.map(x=>{const tel=waNum(telOfP(x.p));
+  return `<div class="li"><span class="bolo" aria-hidden="true">🎂</span><div><b>${esc(x.p)}${x.hoje?' <span class="tag">Hoje</span>':''}</b><small>Dia ${pad(x.dia)}/${pad(hj.getMonth()+1)} · faz ${x.idade} anos</small></div>${tel?`<a class="btn wa" target="_blank" rel="noopener" style="min-height:36px;font-size:13px;padding:6px 12px" href="https://wa.me/${tel}?text=${encodeURIComponent(msgParabens(x.p))}">Parabéns</a>`:''}</div>`}).join('')||'<div class="empty">Nenhum aniversariante neste mês.</div>';
  ndlg.classList.add('open')}
 const nclose=()=>ndlg.classList.remove('open');
 $('#nclose').onclick=nclose;
@@ -1132,16 +1144,47 @@ async function salvar(){clearTimeout(tmr);if(!pend||!uid)return;if(salvandoAgora
   if(error){pend=true;status('erro',navigator.onLine?'Erro ao salvar — tentando de novo':'Sem internet — salvando quando voltar');tmr=setTimeout(salvar,5000);return}
   ultimo=data.atualizado_em;if(pend){tmr=setTimeout(salvar,300)}else status('ok','Salvo')})();
  return salvandoAgora}
-window.addEventListener('online',()=>{if(pend)salvar()});
+window.addEventListener('online',()=>{if(pend)salvar();verificarApp()});
 const atualizar=async()=>{const b=$('#bref');if(b)b.classList.add('gira');status('salvando','Atualizando…');
  try{if(pend||salvandoAgora)await salvar();if(salvandoAgora)await salvandoAgora}catch(e){}
+ if(appNova){try{localStorage.setItem('fisioagenda_app_ver',appNova);sessionStorage.setItem('fisioagenda_reloaded',String(Date.now()))}catch(e){}}
  location.replace(destino+'?r='+Date.now())};
 const ocupadoUI=()=>!!document.querySelector('.dlg.open')||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
-async function verificar(){if(!uid||pend||salvandoAgora||document.visibilityState!=='visible')return;
+let appVer=null,appNova=false,chkAppAt=0;
+try{appVer=localStorage.getItem('fisioagenda_app_ver')}catch(e){}
+async function verificarApp(forcar){
+ if(location.protocol==='file:'||document.visibilityState==='hidden')return;
+ const agora=Date.now();if(!forcar&&agora-chkAppAt<45000)return;chkAppAt=agora;
+ try{
+  let r=await fetch(destino+'?chk='+agora,{method:'HEAD',cache:'no-store'});
+  let v=r.headers.get('etag')||r.headers.get('last-modified');
+  if(!v&&r.ok){r=await fetch(destino+'?chk='+agora,{cache:'no-store'});v=r.headers.get('etag')||r.headers.get('last-modified')||String((await r.text()).length)}
+  if(!r.ok||!v)return;
+  if(!appVer){appVer=v;try{localStorage.setItem('fisioagenda_app_ver',v)}catch(e){}return}
+  if(v!==appVer){
+   let ultRec=0;try{ultRec=+sessionStorage.getItem('fisioagenda_reloaded')||0}catch(e){}
+   if(agora-ultRec<30000){appVer=v;try{localStorage.setItem('fisioagenda_app_ver',v)}catch(e){}return}
+   if(ocupadoUI()||pend||salvandoAgora){
+    appNova=v;const b=$('#bref');if(b){b.classList.add('novo');b.title='Nova versão disponível — toque para atualizar'}
+   }else{
+    try{localStorage.setItem('fisioagenda_app_ver',v);sessionStorage.setItem('fisioagenda_reloaded',String(agora))}catch(e){}
+    atualizar();
+   }
+  }
+ }catch(e){}
+}
+async function verificar(){
+ if(appNova&&!ocupadoUI()&&!pend&&!salvandoAgora){
+  try{localStorage.setItem('fisioagenda_app_ver',appNova);sessionStorage.setItem('fisioagenda_reloaded',String(Date.now()))}catch(e){}
+  return atualizar();
+ }
+ verificarApp();
+ if(!uid||pend||salvandoAgora||document.visibilityState!=='visible')return;
  try{const {data}=await sb.from('fisio_dados').select('atualizado_em').eq('user_id',uid).maybeSingle();
   if(data&&ultimo&&data.atualizado_em>ultimo&&!pend){if(ocupadoUI()){const b=$('#bref');if(b){b.classList.add('novo');b.title='Há novidades — toque para atualizar'}}else atualizar()}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(pend)salvar();return}verificar()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(pend)salvar();return}verificarApp(true);verificar()});
 setInterval(verificar,30000);
+verificarApp(true);
 document.addEventListener('click',e=>{if(e.target.closest('#bref'))atualizar()});
 window.addEventListener('beforeunload',e=>{if(pend||salvandoAgora){salvar();e.preventDefault();e.returnValue=''}});
 
